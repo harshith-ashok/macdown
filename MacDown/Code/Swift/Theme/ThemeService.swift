@@ -21,7 +21,8 @@ final class ThemeService: NSObject {
 
     private var loaded = false
     private var config = AppConfig.default
-    private var theme: Theme?
+    private var editor: Theme?
+    private var preview: Theme?
     private var watcher: DirectoryWatcher?
     private var lastResult: (key: String, url: URL)?
 
@@ -74,7 +75,7 @@ final class ThemeService: NSObject {
         lock.lock(); defer { lock.unlock() }
         loadIfNeeded()
         // The theme and the fonts both come from config.yaml. Either, both or neither may be set.
-        let themeCSS = theme.map { ThemeCSS.css(for: $0.variant(isDark: isDark), isDark: isDark) } ?? ""
+        let themeCSS = preview.map { ThemeCSS.css(for: $0.variant(isDark: isDark), isDark: isDark) } ?? ""
         let fontCSS = FontCSS.css(settings: FontCSS.settings(bodyName: config.fonts.body, codeName: config.fonts.code, files: fontFiles),
                                   files: fontFiles, baseURL: fontBaseURL, explicitSystemFonts: true)
             + Self.readingCSS(config.fonts)
@@ -86,11 +87,11 @@ final class ThemeService: NSObject {
             """
         guard !themeCSS.isEmpty || !fontCSS.isEmpty || !ligatureCSS.isEmpty else { return nil }
         let css = themeCSS + fontCSS + ligatureCSS
-        let key = "\(theme?.name ?? "")|\(isDark)|\(css.count)|\(css.hashValue)"
+        let key = "\(preview?.name ?? "")|\(isDark)|\(css.count)|\(css.hashValue)"
         if let last = lastResult, last.key == key { return last.url }
 
         let hash = String(format: "%08x", abs(css.hashValue) & 0xFFFF_FFFF)
-        let safeName = (theme?.name ?? "Fonts").map { $0.isLetter || $0.isNumber ? String($0) : "-" }.joined()
+        let safeName = (preview?.name ?? "Fonts").map { $0.isLetter || $0.isNumber ? String($0) : "-" }.joined()
         let url = cacheDirectory.appendingPathComponent("\(safeName)-\(isDark ? "dark" : "light")-\(hash).css")
         do {
             try FileManager.default.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
@@ -118,11 +119,18 @@ final class ThemeService: NSObject {
         return css
     }
 
-    /// The theme named in `config.yaml`, or nil if none is set.
-    func currentTheme() -> Theme? {
+    /// The editor's theme from `config.yaml`, or nil for the default look.
+    func editorTheme() -> Theme? {
         lock.lock(); defer { lock.unlock() }
         loadIfNeeded()
-        return theme
+        return editor
+    }
+
+    /// The preview's theme, the same way.
+    func previewTheme() -> Theme? {
+        lock.lock(); defer { lock.unlock() }
+        loadIfNeeded()
+        return preview
     }
 
     /// The settings from `config.yaml` (defaults if there is no file or it is broken).
@@ -144,11 +152,9 @@ final class ThemeService: NSObject {
         guard !loaded else { return }
         loaded = true
         config = AppConfig.load(from: configDirectory.appendingPathComponent("config.yaml")).config
-        if let name = config.theme {
-            theme = manager.resolveTheme(named: name)
-        } else {
-            theme = nil
-        }
+        preview = config.previewThemeName.flatMap { manager.resolveTheme(named: $0) }
+        editor = config.editorThemeName == config.previewThemeName
+            ? preview : config.editorThemeName.flatMap { manager.resolveTheme(named: $0) }
         startWatchingIfNeeded()
     }
 

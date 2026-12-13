@@ -7,7 +7,6 @@
 //
 
 #import "MPEditorPreferencesViewController.h"
-#import "MPUtilities.h"
 #import "MPPreferences.h"
 
 
@@ -17,8 +16,6 @@ NSString * const MPDidRequestEditorSetupNotificationKeyName =
 
 @interface MPEditorPreferencesViewController () <NSTextFieldDelegate>
 @property (weak) IBOutlet NSTextField *fontPreviewField;
-@property (weak) IBOutlet NSPopUpButton *themeSelect;
-@property (weak) IBOutlet NSSegmentedControl *themeFunctions;
 @end
 
 
@@ -48,7 +45,6 @@ NSString * const MPDidRequestEditorSetupNotificationKeyName =
 - (void)viewWillAppear
 {
     [self refreshPreviewForFont:[self.preferences.editorBaseFont copy]];
-    [self loadThemes];
 }
 
 
@@ -61,27 +57,6 @@ NSString * const MPDidRequestEditorSetupNotificationKeyName =
     self.fontPreviewField.stringValue = text;
     self.fontPreviewField.font = font;
 }
-
-- (void)loadThemes
-{
-    [self.themeSelect setEnabled:NO];
-    [self.themeSelect removeAllItems];
-
-    NSArray *itemTitles = MPListEntriesForDirectory(
-        kMPThemesDirectoryName,
-        MPFileNameHasExtensionProcessor(kMPThemeFileExtension)
-    );
-
-    [self.themeSelect addItemWithTitle:@""];
-    [self.themeSelect addItemsWithTitles:itemTitles];
-
-    NSString *title = [self.preferences.editorStyleName copy];
-    if (title.length)
-        [self.themeSelect selectItemWithTitle:title];
-
-    [self.themeSelect setEnabled:YES];
-}
-
 
 #pragma mark - NSFontManager Delegate
 
@@ -115,44 +90,6 @@ NSString * const MPDidRequestEditorSetupNotificationKeyName =
 
     NSFontPanel *panel = [manager fontPanel:YES];
     [panel orderFront:sender];
-}
-
-- (IBAction)changeTheme:(NSPopUpButton *)sender
-{
-    NSString *title = sender.selectedItem.title;
-
-    // Special case: the first (empty) item. No stylesheets will be used.
-    if (!title.length)
-        self.preferences.editorStyleName = nil;
-    else
-        self.preferences.editorStyleName = title;
-}
-
-- (IBAction)invokeStylesheetFunction:(NSSegmentedControl *)sender
-{
-    switch (sender.selectedSegment)
-    {
-        case 0:     // Reveal
-        {
-            NSString *dirPath = MPDataDirectory(kMPThemesDirectoryName);
-            NSURL *url = [NSURL fileURLWithPath:dirPath];
-            NSWorkspace *workspace = [NSWorkspace sharedWorkspace];
-            [workspace activateFileViewerSelectingURLs:@[url]];
-            break;
-        }
-        case 1:     // Reload
-        {
-            [self loadThemes];
-            NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
-            NSString *name = MPDidRequestEditorSetupNotificationKeyName;
-            NSString *key = NSStringFromSelector(@selector(editorStyleName));
-            [center postNotificationName:MPDidRequestEditorSetupNotification
-                                  object:self userInfo:@{name: key}];
-            break;
-        }
-        default:
-            break;
-    }
 }
 
 @end

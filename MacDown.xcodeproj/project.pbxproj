@@ -19,6 +19,7 @@
 		1272BE6FE80782875D42EDFF /* cmark-gfm-extensions in Frameworks */ = {isa = PBXBuildFile; productRef = CAC9650200602AD609CE3462 /* cmark-gfm-extensions */; };
 		14B1ABA252C424626AC1A88D /* DocumentOutline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0089EC6F7B95EE24F102C56D /* DocumentOutline.swift */; };
 		1511FFFC90D7BB2FC513E695 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 154050C692599A904857769F /* AppConfig.swift */; };
+		16A79F627636A4B5F606FE2A /* ThemeSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 211FB77E6C65DE1D6A032ED3 /* ThemeSyncTests.swift */; };
 		19926333C9F8368238BA4D15 /* ThemeCSS.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A041DC3E6E235CC76C7E0D /* ThemeCSS.swift */; };
 		1F002A23195B3DAE008B8D93 /* MPRenderer.m in Sources */ = {isa = PBXBuildFile; fileRef = 1F002A22195B3DAE008B8D93 /* MPRenderer.m */; };
 		1F0D9D65194AC7CF008E1856 /* NSString+Lookup.m in Sources */ = {isa = PBXBuildFile; fileRef = 1F0D9D5F194AC7CF008E1856 /* NSString+Lookup.m */; };
@@ -547,6 +548,7 @@
 		1FFEB32919737D6E00B2254F /* YAMLSerialization.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = YAMLSerialization.h; sourceTree = "<group>"; };
 		1FFEB32A19737D6E00B2254F /* YAMLSerialization.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = YAMLSerialization.m; sourceTree = "<group>"; };
 		1FFF301C1948A5320009AF24 /* MPStringLookupTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MPStringLookupTests.m; sourceTree = "<group>"; };
+		211FB77E6C65DE1D6A032ED3 /* ThemeSyncTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ThemeSyncTests.swift; sourceTree = "<group>"; };
 		21922B2671C85E7035E56315 /* CodeBlockHTML.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CodeBlockHTML.swift; sourceTree = "<group>"; };
 		249BA74EBF058FC5F8FEE3BB /* NSURL+Convert.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = "NSURL+Convert.m"; sourceTree = "<group>"; };
 		25E02D37A6ED64C0F6F1CFF4 /* ThemeColor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ThemeColor.swift; sourceTree = "<group>"; };
@@ -1084,6 +1086,7 @@
 				5A00153502FC561FCC049AFC /* StudioLookTests.swift */,
 				52C70315BE0B51D94204C912 /* PreviewFontTests.swift */,
 				2A8B91AF472466EA0E108BC3 /* PrintLayoutTests.swift */,
+				211FB77E6C65DE1D6A032ED3 /* ThemeSyncTests.swift */,
 			);
 			name = SwiftTests;
 			path = MacDownTests/Swift;
@@ -1621,6 +1624,7 @@
 				E78D67C51C181325BCA4999C /* StudioLookTests.swift in Sources */,
 				618581FA195CC321754451FF /* PreviewFontTests.swift in Sources */,
 				692E0B5319DEF71BEB72D17F /* PrintLayoutTests.swift in Sources */,
+				16A79F627636A4B5F606FE2A /* ThemeSyncTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

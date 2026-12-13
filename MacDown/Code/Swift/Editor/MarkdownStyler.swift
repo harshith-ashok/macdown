@@ -69,7 +69,7 @@ final class StudioPalette: NSObject {
     }
 
     /// The colours for the theme that is active now.
-    @objc static func current() -> StudioPalette { StudioPalette(theme: ThemeService.shared.currentTheme()) }
+    @objc static func current() -> StudioPalette { StudioPalette(theme: ThemeService.shared.editorTheme()) }
 
     /// True for the theme name that selects the live styler.
     @objc static func isStudioTheme(_ name: String?) -> Bool { name == "Studio" }

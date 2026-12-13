@@ -7,21 +7,11 @@
 //
 
 #import "MPHtmlPreferencesViewController.h"
-#import "MPUtilities.h"
 #import "MPPreferences.h"
 #import "MacDown-Swift.h"
 
 
-NS_INLINE NSString *MPPrismDefaultThemeName()
-{
-    return NSLocalizedString(@"(Default)", @"Prism theme title");
-}
-
-
 @interface MPHtmlPreferencesViewController ()
-@property (strong) NSPopUpButton *stylesheetSelect;
-@property (strong) NSSegmentedControl *stylesheetFunctions;
-@property (strong) NSPopUpButton *highlightingThemeSelect;
 @property (strong) NSPopUpButton *bodyFontSelect;
 @property (strong) NSPopUpButton *codeFontSelect;
 @property (strong) NSPopUpButton *fontSizeSelect;
@@ -99,23 +89,6 @@ static const CGFloat kIndent = 22.0;
 {
     NSString *highlight = @"preferences.htmlSyntaxHighlighting";
 
-    // Stylesheet row.
-    NSPopUpButton *css = [[NSPopUpButton alloc] initWithFrame:NSZeroRect
-                                                    pullsDown:NO];
-    css.target = self;
-    css.action = @selector(changeStylesheet:);
-    [css.widthAnchor constraintGreaterThanOrEqualToConstant:200.0].active = YES;
-    self.stylesheetSelect = css;
-
-    NSSegmentedControl *functions = [NSSegmentedControl
-        segmentedControlWithLabels:@[
-            NSLocalizedString(@"Reveal", @"Stylesheet function"),
-            NSLocalizedString(@"Reload", @"Stylesheet function"),
-        ]
-        trackingMode:NSSegmentSwitchTrackingMomentary
-        target:self action:@selector(invokeStylesheetFunction:)];
-    self.stylesheetFunctions = functions;
-
     // Font rows. Stored in config.yaml; used by the preview, print and export.
     NSPopUpButton * (^fontPopUp)(SEL, CGFloat) = ^(SEL action, CGFloat width) {
         NSPopUpButton *popUp = [[NSPopUpButton alloc] initWithFrame:NSZeroRect
@@ -130,14 +103,6 @@ static const CGFloat kIndent = 22.0;
     self.fontSizeSelect = fontPopUp(@selector(changeFontSize:), 110.0);
 
     // Code block rows.
-    NSPopUpButton *theme = [[NSPopUpButton alloc] initWithFrame:NSZeroRect
-                                                      pullsDown:NO];
-    theme.target = self;
-    theme.action = @selector(changeHighlightingTheme:);
-    [theme.widthAnchor constraintGreaterThanOrEqualToConstant:200.0].active = YES;
-    [theme bind:NSEnabledBinding toObject:self withKeyPath:highlight options:nil];
-    self.highlightingThemeSelect = theme;
-
     NSPopUpButton *accessory = [[NSPopUpButton alloc] initWithFrame:NSZeroRect
                                                           pullsDown:NO];
     [accessory addItemsWithTitles:@[
@@ -161,9 +126,6 @@ static const CGFloat kIndent = 22.0;
 
     NSArray *rows = @[
         [self rowWithViews:@[
-            [self labelWithTitle:NSLocalizedString(@"CSS:", @"")], css,
-            functions] indent:0.0],
-        [self rowWithViews:@[
             [self labelWithTitle:NSLocalizedString(@"Font:", @"")],
             self.bodyFontSelect, self.fontSizeSelect] indent:0.0],
         [self rowWithViews:@[
@@ -172,9 +134,6 @@ static const CGFloat kIndent = 22.0;
         [self checkboxWithTitle:NSLocalizedString(
             @"Syntax highlighted code block", @"")
                       valuePath:highlight enabledPath:nil],
-        [self rowWithViews:@[
-            [self labelWithTitle:NSLocalizedString(@"Theme:", @"")], theme]
-                    indent:kIndent],
         [self rowWithViews:@[
             [self labelWithTitle:NSLocalizedString(@"Accessory:", @"")],
             accessory] indent:kIndent],
@@ -240,24 +199,11 @@ static const CGFloat kIndent = 22.0;
 
 - (void)viewWillAppear
 {
-    [self loadStylesheets];
-    [self loadHighlightingThemes];
     [self loadFonts];
 }
 
 
 #pragma mark - IBAction
-
-- (IBAction)changeStylesheet:(NSPopUpButton *)sender
-{
-    NSString *title = sender.selectedItem.title;
-
-    // Special case: the first (empty) item. No stylesheets will be used.
-    if (!title.length)
-        self.preferences.htmlStyleName = nil;
-    else
-        self.preferences.htmlStyleName = title;
-}
 
 - (IBAction)changeBodyFont:(NSPopUpButton *)sender
 {
@@ -277,62 +223,7 @@ static const CGFloat kIndent = 22.0;
     MPFeatureSettings.fontSize = sender.selectedTag;
 }
 
-- (IBAction)changeHighlightingTheme:(NSPopUpButton *)sender
-{
-    NSString *title = sender.selectedItem.title;
-    if ([title isEqualToString:MPPrismDefaultThemeName()])
-        self.preferences.htmlHighlightingThemeName = @"";
-    else
-        self.preferences.htmlHighlightingThemeName = title;
-}
-
-- (IBAction)invokeStylesheetFunction:(NSSegmentedControl *)sender
-{
-    switch (sender.selectedSegment)
-    {
-        case 0:     // Reveal
-        {
-            NSString *dirPath = MPDataDirectory(kMPStylesDirectoryName);
-            NSURL *url = [NSURL fileURLWithPath:dirPath];
-            NSWorkspace *workspace = [NSWorkspace sharedWorkspace];
-            [workspace activateFileViewerSelectingURLs:@[url]];
-            break;
-        }
-        case 1:     // Reload
-        {
-            [self loadStylesheets];
-            NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
-            [center postNotificationName:MPDidRequestPreviewRenderNotification
-                                  object:self];
-            break;
-        }
-        default:
-            break;
-    }
-}
-
-
 #pragma mark - Private
-
-- (void)loadStylesheets
-{
-    self.stylesheetSelect.enabled = NO;
-    [self.stylesheetSelect removeAllItems];
-
-    NSArray *itemTitles = MPListEntriesForDirectory(
-        kMPStylesDirectoryName,
-        MPFileNameHasExtensionProcessor(kMPStyleFileExtension)
-    );
-
-    [self.stylesheetSelect addItemWithTitle:@""];
-    [self.stylesheetSelect addItemsWithTitles:itemTitles];
-
-    NSString *title = self.preferences.htmlStyleName;
-    if (title.length)
-        [self.stylesheetSelect selectItemWithTitle:title];
-
-    self.stylesheetSelect.enabled = YES;
-}
 
 /** "Default", the suggested fonts, then every installed family. */
 - (void)fillFontPopUp:(NSPopUpButton *)popUp code:(BOOL)code
@@ -388,38 +279,6 @@ static const CGFloat kIndent = 22.0;
         self.fontSizeSelect.lastItem.tag = size.integerValue;
     }
     [self.fontSizeSelect selectItemWithTag:current];
-}
-
-- (void)loadHighlightingThemes
-{
-    self.highlightingThemeSelect.enabled = NO;
-    [self.highlightingThemeSelect removeAllItems];
-
-    NSBundle *bundle = [NSBundle mainBundle];
-    NSArray *own = [bundle URLsForResourcesWithExtension:@"css"
-                                            subdirectory:@"CodeThemes"];
-    NSArray *urls = [own arrayByAddingObjectsFromArray:
-        [bundle URLsForResourcesWithExtension:@"css"
-                                 subdirectory:@"Prism/themes"]];
-    NSMutableArray *titles = [NSMutableArray arrayWithCapacity:urls.count];
-    for (NSURL *url in urls)
-    {
-        NSString *name = url.lastPathComponent;
-        if (name.length <= 10)
-            continue;
-        name = [name substringWithRange:NSMakeRange(6, name.length - 10)];
-        [titles addObject:[name capitalizedString]];
-    }
-
-    [self.highlightingThemeSelect addItemWithTitle:MPPrismDefaultThemeName()];
-    [self.highlightingThemeSelect addItemsWithTitles:titles];
-
-    NSString *currentName = self.preferences.htmlHighlightingThemeName;
-    if (currentName.length)
-        [self.highlightingThemeSelect selectItemWithTitle:currentName];
-
-    if (self.preferences.htmlSyntaxHighlighting)
-        self.highlightingThemeSelect.enabled = YES;
 }
 
 @end

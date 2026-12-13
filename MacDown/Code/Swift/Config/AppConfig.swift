@@ -43,6 +43,10 @@ struct AppConfig: Equatable {
 
     var interface = Interface.classic
     var theme: String?
+    /// One theme (`theme`) for both panes, or `editorTheme` and `previewTheme`.
+    var syncThemes = true
+    var editorTheme: String?
+    var previewTheme: String?
     var editor = Editor()
     var git = Git()
     var lint = Lint()
@@ -50,6 +54,10 @@ struct AppConfig: Equatable {
     var fonts = Fonts()
 
     static let `default` = AppConfig()
+
+    /// The theme each pane uses. Nil is the default (Studio) look.
+    var editorThemeName: String? { syncThemes ? theme : editorTheme }
+    var previewThemeName: String? { syncThemes ? theme : previewTheme }
 }
 
 // MARK: - Loading
@@ -94,6 +102,14 @@ extension AppConfig {
                 throw ConfigError.invalidValue(key: "theme", expected: "a theme name")
             }
             config.theme = text
+        }
+        try setBool(&config.syncThemes, dict, "sync-themes", parent: nil)
+        for key in ["editor-theme", "preview-theme"] {
+            guard let value = dict[key] else { continue }
+            guard let text = value as? String else {
+                throw ConfigError.invalidValue(key: key, expected: "a theme name")
+            }
+            if key == "editor-theme" { config.editorTheme = text } else { config.previewTheme = text }
         }
         if let section = try mapping(dict["editor"], key: "editor") {
             try setBool(&config.editor.ligatures, section, "ligatures", parent: "editor")
@@ -142,10 +158,10 @@ extension AppConfig {
         return dict
     }
 
-    private static func setBool(_ target: inout Bool, _ section: [String: Any], _ key: String, parent: String) throws {
+    private static func setBool(_ target: inout Bool, _ section: [String: Any], _ key: String, parent: String?) throws {
         guard let value = section[key] else { return }
         guard let flag = value as? Bool else {
-            throw ConfigError.invalidValue(key: "\(parent).\(key)", expected: "true or false")
+            throw ConfigError.invalidValue(key: parent.map { "\($0).\(key)" } ?? key, expected: "true or false")
         }
         target = flag
     }

@@ -112,10 +112,29 @@ final class FeatureSettings: NSObject {
         return choices.map(\.displayName)
     }
 
-    /// The theme named in `config.yaml`, or nil for "none".
+    /// The theme of both panes while they are synced. Nil is the default look.
     @objc static var themeName: String? {
         get { ThemeService.shared.currentConfig().theme }
         set { write(newValue, ["theme"]) }
+    }
+    /// Off: the editor and the preview each have their own theme.
+    @objc static var themesSynced: Bool {
+        get { ThemeService.shared.currentConfig().syncThemes }
+        set {
+            // Both panes start from the shared theme, so switching off changes nothing on screen.
+            let theme = ThemeService.shared.currentConfig().theme
+            write([(newValue ? nil : false, ["sync-themes"]),
+                   (newValue ? nil : theme, ["editor-theme"]),
+                   (newValue ? nil : theme, ["preview-theme"])])
+        }
+    }
+    @objc static var editorThemeName: String? {
+        get { ThemeService.shared.currentConfig().editorTheme }
+        set { write(newValue, ["editor-theme"]) }
+    }
+    @objc static var previewThemeName: String? {
+        get { ThemeService.shared.currentConfig().previewTheme }
+        set { write(newValue, ["preview-theme"]) }
     }
     /// Built-in and user theme names.
     @objc static func availableThemeNames() -> [String] {
@@ -123,8 +142,13 @@ final class FeatureSettings: NSObject {
     }
 
     private static func write(_ value: Any?, _ path: [String]) {
+        write([(value, path)])
+    }
+
+    /// Writes the changes, then reloads and re-renders once.
+    private static func write(_ changes: [(value: Any?, path: [String])]) {
         do {
-            try AppConfigStore.set(value, at: path)
+            for change in changes { try AppConfigStore.set(change.value, at: change.path) }
         } catch {
             NSLog("MacDown: could not write config.yaml: %@", error.localizedDescription)
             return

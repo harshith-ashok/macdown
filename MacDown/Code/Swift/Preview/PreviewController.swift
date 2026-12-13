@@ -96,9 +96,30 @@ final class PreviewController: NSObject {
 
     @objc func loadHTML(_ html: String, baseURL: URL?) {
         if settingsSource() != appliedSettings { installScripts() }
+        applyAppearance()
         isLoading = true
         lastLoad = (html, baseURL)
         webView.loadHTMLString(PreviewURL.rewrite(html: html), baseURL: baseURL.map(PreviewURL.baseURL(for:)))
+    }
+
+    // MARK: Appearance
+
+    /// Light or dark for the page. It follows the preview's theme, which can differ
+    /// from the editor's, whose theme sets the window's appearance.
+    static func appearance(preview: Theme?, editor: Theme?, system: NSAppearance?) -> NSAppearance? {
+        switch preview?.appearance {
+        case .light?: return NSAppearance(named: .aqua)
+        case .dark?: return NSAppearance(named: .darkAqua)
+        default:
+            // Nil inherits the window's. Use the system's if the editor forces the window.
+            return editor == nil || editor?.appearance == .both ? nil : system
+        }
+    }
+
+    @objc func applyAppearance() {
+        webView.appearance = Self.appearance(preview: ThemeService.shared.previewTheme(),
+                                             editor: ThemeService.shared.editorTheme(),
+                                             system: NSApp?.effectiveAppearance)
     }
 
     // MARK: Page control
@@ -154,7 +175,7 @@ final class PreviewController: NSObject {
     }
 
     @objc func finishPrinting() {
-        webView.appearance = nil
+        applyAppearance()
         webView.evaluateJavaScript(PreviewScripts.releaseKept, completionHandler: nil)
     }
 
