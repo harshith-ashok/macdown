@@ -93,6 +93,36 @@
     return box;
   }
 
+  // Diagrams have their colours drawn in. One drawn for a dark page gets a light
+  // copy for paper, made by `draw` (a promise of a node) just before printing.
+  var forPrint = [];
+  function onPrint(box, draw) { if (isDark()) { forPrint.push({ box: box, draw: draw }); } }
+  // Waits for diagrams that are still being drawn (10 seconds at most).
+  function drawn(triesLeft) {
+    if (!pending || !triesLeft) { return Promise.resolve(); }
+    return new Promise(function (resolve) { setTimeout(resolve, 100); }).then(function () { return drawn(triesLeft - 1); });
+  }
+
+  window.MacDownPrepareForPrint = function () {
+    return drawn(100).then(makeCopies);
+  };
+
+  function makeCopies() {
+    return forPrint.reduce(function (previous, item) {
+      return previous.then(function () {
+        if (item.done || !item.box.parentNode) { return null; }
+        return item.draw().then(function (node) {
+          var copy = document.createElement('div');
+          copy.className = item.box.className + ' macdown-print-only';
+          copy.appendChild(node);
+          item.box.classList.add('macdown-screen-only');
+          item.box.parentNode.insertBefore(copy, item.box.nextSibling);
+          item.done = true;
+        });
+      }).catch(function () { /* Print the diagram as it is on screen. */ });
+    }, Promise.resolve());
+  }
+
   // Keep the source visible and say what is wrong under it.
   function showError(block, message) {
     var note = document.createElement('div');
@@ -133,12 +163,14 @@
   style.textContent =
     '.macdown-diagram { text-align: center; margin: 1em 0; overflow-x: auto; }' +
     '.macdown-diagram svg { max-width: 100%; height: auto; }' +
+    '@media screen { .macdown-diagram.macdown-print-only { display: none; } }' +
+    '@media print { .macdown-diagram.macdown-screen-only { display: none; } }' +
     '.macdown-diagram-error { color: #cc0000; font: 12px/1.4 -apple-system, sans-serif; margin: -0.5em 0 1em; white-space: pre-wrap; }';
   document.head.appendChild(style);
 
   window.MacDownDiagrams = {
     settings: window.MacDownSettings || {},
-    load: load, withTimeout: withTimeout, blocks: blocks, show: show, showError: showError,
+    load: load, withTimeout: withTimeout, blocks: blocks, show: show, showError: showError, onPrint: onPrint,
     cacheGet: cacheGet, cacheSet: cacheSet, hash: hash, track: track, ready: ready,
     isDark: isDark, textColor: textColor, rgb: rgb,
     get pending() { return pending; }

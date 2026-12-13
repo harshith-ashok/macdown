@@ -72,6 +72,9 @@ enum ThemeCSS {
             rule(selectors.map { "body " + $0 }.joined(separator: ", "), token)
         }
         out += "body .token.operator, body .token.punctuation { color: \(text); background: none; }\n"
-        return out
+        // Pale text on white paper cannot be read, so a dark theme stays on screen.
+        guard dark else { return out }
+        let header = "/* Generated from the MacDown theme. Do not edit. */\n"
+        return header + "@media screen {\n" + out.dropFirst(header.count) + "}\n"
     }
 }

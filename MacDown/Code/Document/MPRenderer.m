@@ -215,6 +215,13 @@ NS_INLINE BOOL MPAreNilableStringsEqual(NSString *s1, NSString *s2)
     return stylesheets;
 }
 
+/** Page layout for print and PDF. It has to come after every other style. */
+- (NSArray *)printStylesheets
+{
+    NSURL *url = MPExtensionURL(@"print", @"css");
+    return url ? @[[MPStyleSheet CSSWithURL:url]] : @[];
+}
+
 - (BOOL)usesStudioStyle
 {
     return [[self.delegate rendererStyleName:self] isEqualToString:@"Studio"];
@@ -369,6 +376,7 @@ NS_INLINE BOOL MPAreNilableStringsEqual(NSString *s1, NSString *s2)
         NSURL *url = MPExtensionURL(@"show-information", @"css");
         [stylesheets addObject:[MPStyleSheet CSSWithURL:url]];
     }
+    [stylesheets addObjectsFromArray:self.printStylesheets];
     return stylesheets;
 }
 
@@ -527,6 +535,9 @@ NS_INLINE BOOL MPAreNilableStringsEqual(NSString *s1, NSString *s2)
         [styles addObjectsFromArray:self.katexExportStylesheets];
         [scripts addObjectsFromArray:self.katexExportScripts];
     }
+
+    if (withStyles)
+        [styles addObjectsFromArray:self.printStylesheets];
 
     NSString *title = [self.dataSource rendererHTMLTitle:self];
     if (!title)

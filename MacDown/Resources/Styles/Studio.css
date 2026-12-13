@@ -289,14 +289,12 @@ img { height: auto; border-radius: 8px; }
   body { padding: 2rem 1.35rem 4rem; }
 }
 
+/* Colours for paper. Layout for print is in Extensions/print.css. */
 @media print {
   :root {
     color-scheme: light;
-    --paper: #fff; --ink: #111; --ink-soft: #444; --ink-faint: #777;
-    --line: #d8d8d8; --surface: #f6f6f6; --accent: #8a3b22; --code-ink: #6d2d19;
+    --paper: #fff; --ink: #1f2328; --ink-soft: #4b5159; --ink-faint: #7a8087;
+    --line: #d8dee4; --surface: #f6f8fa; --accent: #8a3b22; --code-ink: #6d2d19; --mark: #fff1b3;
   }
-  body { max-width: none; padding: 0; font-size: 11.5pt; }
-  .code-card-header button { display: none; }
-  pre, pre code { white-space: pre-wrap; }
-  table { display: table; width: auto; }
+  body { font-size: 11.5pt; }
 }

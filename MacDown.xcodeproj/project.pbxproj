@@ -110,6 +110,7 @@
 		618581FA195CC321754451FF /* PreviewFontTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52C70315BE0B51D94204C912 /* PreviewFontTests.swift */; };
 		6227BD0DF4E958BA6CE09B9F /* LinterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6A0E6030B9B5EC33E3F4051 /* LinterTests.swift */; };
 		62548E77654F949D5AB73C85 /* BuiltinThemes in Resources */ = {isa = PBXBuildFile; fileRef = A76F40CDE52CE7F4970A0A33 /* BuiltinThemes */; };
+		692E0B5319DEF71BEB72D17F /* PrintLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A8B91AF472466EA0E108BC3 /* PrintLayoutTests.swift */; };
 		69F9A424ACEF87C0725F7B82 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07965DDA28C6E093CFAB6EF2 /* Theme.swift */; };
 		6B7D521AA1C4407589776EAE /* EditorStatusController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF09368828F152344595306D /* EditorStatusController.swift */; };
 		6BA59BD954902597BEA90D72 /* CMarkEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAB346773DDBC1AC069870A3 /* CMarkEngineTests.swift */; };
@@ -550,6 +551,7 @@
 		249BA74EBF058FC5F8FEE3BB /* NSURL+Convert.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = "NSURL+Convert.m"; sourceTree = "<group>"; };
 		25E02D37A6ED64C0F6F1CFF4 /* ThemeColor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ThemeColor.swift; sourceTree = "<group>"; };
 		263367245B2D78A42C2F19D7 /* libPods-macdown-cmd.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-macdown-cmd.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		2A8B91AF472466EA0E108BC3 /* PrintLayoutTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PrintLayoutTests.swift; sourceTree = "<group>"; };
 		2BADFBE2CB4E39ACB41EB20F /* MPFeaturesPreferencesViewController.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = MPFeaturesPreferencesViewController.h; sourceTree = "<group>"; };
 		2E96175BA12C141E294AD762 /* ThemeManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ThemeManager.swift; sourceTree = "<group>"; };
 		3028039D1FD84EAB0055B0DA /* contribute.md */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = net.daringfireball.markdown; name = contribute.md; path = Resources/contribute.md; sourceTree = "<group>"; };
@@ -1081,6 +1083,7 @@
 				E7DDF90E70CF4CD9916F56C6 /* SidebarTests.swift */,
 				5A00153502FC561FCC049AFC /* StudioLookTests.swift */,
 				52C70315BE0B51D94204C912 /* PreviewFontTests.swift */,
+				2A8B91AF472466EA0E108BC3 /* PrintLayoutTests.swift */,
 			);
 			name = SwiftTests;
 			path = MacDownTests/Swift;
@@ -1617,6 +1620,7 @@
 				7B1775C6D3EB87677860856B /* MPGeneralPreferencesLayoutTests.m in Sources */,
 				E78D67C51C181325BCA4999C /* StudioLookTests.swift in Sources */,
 				618581FA195CC321754451FF /* PreviewFontTests.swift in Sources */,
+				692E0B5319DEF71BEB72D17F /* PrintLayoutTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -506,10 +506,11 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
     info.horizontalPagination = NSAutoPagination;
     info.verticalPagination = NSAutoPagination;
     info.verticallyCentered = NO;
-    info.topMargin = 50.0;
-    info.leftMargin = 0.0;
-    info.rightMargin = 0.0;
-    info.bottomMargin = 50.0;
+    // About 2 cm on every side, in points.
+    info.topMargin = 60.0;
+    info.leftMargin = 56.0;
+    info.rightMargin = 56.0;
+    info.bottomMargin = 60.0;
     return info;
 }
 
@@ -537,10 +538,14 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
         if (contextInfo)
             [invocation setArgument:&contextInfo atIndex:2];
     }
-    [super printDocumentWithSettings:printSettings
-                      showPrintPanel:showPrintPanel delegate:self
-                    didPrintSelector:@selector(document:didPrint:context:)
-                         contextInfo:(void *)invocation];
+    [self.previewController prepareForPrinting:^{
+        // Retained here and released in -document:didPrint:context:, which
+        // runs later, after this method has returned.
+        [super printDocumentWithSettings:printSettings
+                          showPrintPanel:showPrintPanel delegate:self
+                        didPrintSelector:@selector(document:didPrint:context:)
+                             contextInfo:(__bridge_retained void *)invocation];
+    }];
 }
 
 - (BOOL)validateUserInterfaceItem:(id<NSValidatedUserInterfaceItem>)item
@@ -1684,10 +1689,13 @@ current file somewhere to enable this feature.", \
 - (void)document:(NSDocument *)doc didPrint:(BOOL)ok context:(void *)context
 {
     if ([doc respondsToSelector:@selector(setPrinting:)])
+    {
         ((MPDocument *)doc).printing = NO;
+        [((MPDocument *)doc).previewController finishPrinting];
+    }
     if (context)
     {
-        NSInvocation *invocation = (__bridge NSInvocation *)context;
+        NSInvocation *invocation = (__bridge_transfer NSInvocation *)context;
         if ([invocation isKindOfClass:[NSInvocation class]])
         {
             [invocation setArgument:&doc atIndex:0];

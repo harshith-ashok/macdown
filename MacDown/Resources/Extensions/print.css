@@ -1,0 +1,47 @@
+/* Paper and PDF, for every preview style. Loaded last. The page margins come
+   from the print settings, so the page itself has none. */
+@media print {
+  html, body { background: #fff !important; }
+  body { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+
+  /* Keep things together across pages. */
+  h1, h2, h3, h4, h5, h6 { break-after: avoid; }
+  table, tr, img, figure, blockquote, .code-card, .markdown-alert, .macdown-diagram { break-inside: avoid; }
+  .macdown-keep { break-inside: avoid; }
+  p, li { orphans: 3; widows: 3; }
+  table { display: table !important; width: auto; max-width: 100%; }
+
+  /* Backgrounds are left out of print unless asked for. */
+  pre, .code-card, :not(pre) > code, mark, th, kbd, .markdown-alert { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  /* The icons are CSS masks, which print as solid squares. */
+  html body .markdown-alert > p.markdown-alert-title::before { display: none !important; }
+
+  /* Code: light whatever theme is on screen, and wrapped, as paper cannot scroll. */
+  html body pre, html body pre[class*="language-"], html body .code-card {
+    background: #f6f8fa !important; color: #1f2328 !important; border: 1px solid #d8dee4 !important;
+    text-shadow: none !important; box-shadow: none !important; overflow: visible !important;
+  }
+  html body .code-card > pre, html body .code-card > pre[class*="language-"] {
+    background: transparent !important; border: 0 !important; margin: 0 !important;
+  }
+  html body pre code, html body pre code[class*="language-"] {
+    background: none !important; color: #1f2328 !important; text-shadow: none !important;
+    white-space: pre-wrap !important; overflow-wrap: anywhere !important;
+  }
+  html body pre { white-space: pre-wrap !important; }
+  html body .code-card-header { color: #59636e !important; border-color: #d8dee4 !important; }
+  .code-card-header button, div.prism-show-language { display: none !important; }
+  /* Line numbers cannot follow wrapped lines. */
+  .line-numbers .line-numbers-rows { display: none !important; }
+  html body pre.line-numbers { padding-left: 1.15em !important; }
+
+  html body .token { background: none !important; text-shadow: none !important; }
+  html body .token.comment, html body .token.prolog, html body .token.doctype, html body .token.cdata { color: #59636e !important; }
+  html body .token.keyword, html body .token.atrule, html body .token.selector, html body .token.important { color: #cf222e !important; }
+  html body .token.string, html body .token.attr-value, html body .token.char, html body .token.regex, html body .token.template-string { color: #0a3069 !important; }
+  html body .token.number, html body .token.boolean, html body .token.constant, html body .token.symbol, html body .token.unit { color: #0550ae !important; }
+  html body .token.function, html body .token.method, html body .token.attr-name, html body .token.property { color: #8250df !important; }
+  html body .token.class-name, html body .token.builtin, html body .token.namespace, html body .token.tag { color: #953800 !important; }
+  html body .token.operator, html body .token.punctuation, html body .token.entity, html body .token.url, html body .token.variable { color: #1f2328 !important; }
+}

@@ -5,8 +5,7 @@
   if (!D) { return; }
   var MAX_INLINE_ROWS = 100000;
 
-  function chartConfig() {
-    var text = D.textColor();
+  function chartConfig(text) {
     var c = D.rgb(text) || [0, 0, 0];
     var grid = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0.2)';
     return {
@@ -59,13 +58,17 @@
     var failures = [];
     var mode = block.language === 'vega' ? 'vega' : 'vega-lite';
     return D.withTimeout(vegaEmbed(target, spec, {
-      mode: mode, actions: false, renderer: 'svg', loader: makeLoader(failures), config: chartConfig()
+      mode: mode, actions: false, renderer: 'svg', loader: makeLoader(failures), config: chartConfig(D.textColor())
     }), 10000, 'The chart').then(function (result) {
       if (failures.length) {   // An empty chart would only confuse. Show the reason instead.
         if (result && result.view) { result.view.finalize(); }
         throw new Error(failures[0]);
       }
-      D.show(block, target, 'vega');
+      D.onPrint(D.show(block, target, 'vega'), function () {
+        var light = document.createElement('div');
+        return vegaEmbed(light, spec, { mode: mode, actions: false, renderer: 'svg', loader: makeLoader([]),
+                                        config: chartConfig('#1f2328') }).then(function () { return light; });
+      });
     }).catch(function (e) {
       D.showError(block, 'Chart: ' + String((e && e.message) || e).split('\n')[0]);
     });

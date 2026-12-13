@@ -3,13 +3,29 @@
   var D = window.MacDownDiagrams;
   if (!D) { return; }
 
+  function options(dark) {
+    return { startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default',
+             flowchart: { useMaxWidth: true } };
+  }
+
+  function show(block, index, holder) {
+    D.onPrint(D.show(block, holder, 'mermaid'), function () {
+      mermaid.initialize(options(false));
+      return mermaid.render('mmdp' + Date.now().toString(36) + '_' + index, block.source).then(function (result) {
+        var light = document.createElement('div');
+        light.innerHTML = result.svg;
+        return light;
+      });
+    });
+  }
+
   function render(block, index, dark) {
     var key = D.hash((dark ? 'dark:' : 'light:') + block.source);
     var cached = D.cacheGet(key);
     if (cached) {
       var holder = document.createElement('div');
       holder.innerHTML = cached;
-      D.show(block, holder, 'mermaid');
+      show(block, index, holder);
       return Promise.resolve();
     }
     var id = 'mmd' + Date.now().toString(36) + '_' + index;
@@ -17,7 +33,7 @@
       D.cacheSet(key, result.svg);
       var holder = document.createElement('div');
       holder.innerHTML = result.svg;
-      D.show(block, holder, 'mermaid');
+      show(block, index, holder);
     }).catch(function (error) {
       // Mermaid leaves its own error picture in the page. Ours is plainer.
       var leftover = document.getElementById('d' + id);
@@ -31,8 +47,7 @@
     if (!found.length) { return; }
     D.track(D.load(['mermaid']).then(function () {
       var dark = D.isDark();
-      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default',
-                           flowchart: { useMaxWidth: true } });
+      mermaid.initialize(options(dark));
       // One after the other: Mermaid uses shared page elements while it draws.
       return found.reduce(function (p, block, i) { return p.then(function () { return render(block, i, dark); }); },
                           Promise.resolve());
