@@ -79,7 +79,7 @@ Gotcha: directory listings can return `/private/var/...` for `/var/...`. Never c
 
 ## iPhone/iPad viewer, fonts and themes
 
-`Viewer/` is a separate universal iOS app (read-only Obsidian vault viewer) on the `ViewerCore` Swift package; see `Viewer/README.md`. Build with `Tools/ipad/build-ipa.sh`; regenerate the Xcode project with `ruby Tools/ipad/make_project.rb`. Themes (`MacDown/Resources/BuiltinThemes`, 19 YAML files) and `Theme/FontCatalog.swift` are shared by the macOS app and the viewer (symlinked into `Viewer/Sources/ViewerCore/Shared`). macOS fonts are set in `config.yaml` (`fonts: {body: ..., code: ...}`).
+`Viewer/` is a separate universal iOS app (read-only Obsidian vault viewer) on the `ViewerCore` Swift package; see `Viewer/README.md`. Build with `Tools/ipad/build-ipa.sh`; regenerate the Xcode project with `ruby Tools/ipad/make_project.rb`. Themes (`MacDown/Resources/BuiltinThemes`, 19 YAML files) and `Theme/FontCatalog.swift` are shared by the macOS app and the viewer (symlinked into `Viewer/Sources/ViewerCore/Shared`). macOS preview, print and export fonts are set in Settings > Rendering, stored in `config.yaml` (`fonts: {body: ..., code: ..., size: ...}`) and turned into CSS by `ThemeService`.
 
 **Never commit `MacDown/Resources/Fonts/Cartograph*`.** It is a commercial font and the repository is public; `.gitignore` excludes it and `Tools/fonts/import-local-fonts.sh` copies it in from the owner's font folder. JetBrains Mono Nerd Font (OFL) is committed with its license.
 

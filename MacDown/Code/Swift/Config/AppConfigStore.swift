@@ -91,6 +91,27 @@ final class FeatureSettings: NSObject {
         }
     }
 
+    /// Preview and print fonts. Nil (or 0 for the size) keeps the style's own.
+    @objc static var bodyFont: String? {
+        get { ThemeService.shared.currentConfig().fonts.body }
+        set { write(newValue, ["fonts", "body"]) }
+    }
+    @objc static var codeFont: String? {
+        get { ThemeService.shared.currentConfig().fonts.code }
+        set { write(newValue, ["fonts", "code"]) }
+    }
+    @objc static var fontSize: Int {
+        get { ThemeService.shared.currentConfig().fonts.size ?? 0 }
+        set { write(newValue > 0 ? newValue : nil, ["fonts", "size"]) }
+    }
+    /// The fonts that ship with the app or come with every Mac, for the pop-up menus.
+    @objc static func suggestedFontNames(code: Bool) -> [String] {
+        let folder = Bundle.main.resourceURL?.appendingPathComponent("Fonts").path ?? ""
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []
+        let choices = code ? FontCatalog.codeChoices(files: files) : FontCatalog.bodyChoices(files: files)
+        return choices.map(\.displayName)
+    }
+
     /// The theme named in `config.yaml`, or nil for "none".
     @objc static var themeName: String? {
         get { ThemeService.shared.currentConfig().theme }

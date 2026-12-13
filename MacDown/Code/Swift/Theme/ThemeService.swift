@@ -57,7 +57,8 @@ final class ThemeService: NSObject {
         // The theme and the fonts both come from config.yaml. Either, both or neither may be set.
         let themeCSS = theme.map { ThemeCSS.css(for: $0.variant(isDark: isDark), isDark: isDark) } ?? ""
         let fontCSS = FontCSS.css(settings: FontCSS.settings(bodyName: config.fonts.body, codeName: config.fonts.code, files: fontFiles),
-                                  files: fontFiles, baseURL: fontBaseURL)
+                                  files: fontFiles, baseURL: fontBaseURL, explicitSystemFonts: true)
+            + Self.readingCSS(config.fonts)
         // "Ligatures" off: code in the preview shows plain characters (`=>` stays two glyphs).
         let ligatureCSS = config.editor.ligatures ? "" : """
 
@@ -83,6 +84,19 @@ final class ThemeService: NSObject {
         }
         lastResult = (key, url)
         return url
+    }
+
+    /// The chosen size, and the chosen font for the parts a style sets in a second font.
+    /// Both are plain rules, so they apply on screen, in print and in exported files.
+    private static func readingCSS(_ fonts: AppConfig.Fonts) -> String {
+        var css = ""
+        if fonts.body?.isEmpty == false {
+            css += "html body h1, html body h2, html body h3, html body h4, html body h5, html body h6, html body th { font-family: inherit; }\n"
+        }
+        if let size = fonts.size {
+            css += "html body { font-size: \(size)px; }\n"
+        }
+        return css
     }
 
     /// The settings from `config.yaml` (defaults if there is no file or it is broken).

@@ -37,6 +37,8 @@ struct AppConfig: Equatable {
         var body: String?
         /// Code font, the same way ("Cartograph CF Nerd Font").
         var code: String?
+        /// Reading text size in CSS pixels. Nil keeps the style's own size.
+        var size: Int?
     }
 
     var interface = Interface.classic
@@ -119,6 +121,12 @@ extension AppConfig {
                     assign(text.trimmingCharacters(in: .whitespaces))
                 }
             }
+        }
+        if let value = try mapping(dict["fonts"], key: "fonts")?["size"] {
+            guard let size = value as? Int, (8...40).contains(size) else {
+                throw ConfigError.invalidValue(key: "fonts.size", expected: "a number from 8 to 40")
+            }
+            config.fonts.size = size
         }
         if let section = try mapping(dict["charts"], key: "charts") {
             try setBool(&config.charts.vegaLiteRemoteData, section, "vega-lite-remote-data", parent: "charts")

@@ -143,9 +143,11 @@ public enum FontCSS {
     ///   - baseURL: where the page can load those files, with a trailing slash
     ///     (`md://app/Fonts/` or `macdown-file:///path/to/Fonts/`).
     /// Returns "" when nothing is customized, so the base style stays as it is.
-    public static func css(settings: FontSettings, files: [String], baseURL: String) -> String {
-        let body = resolve(settings.customBody, id: settings.bodyID, list: FontCatalog.bodyChoices(files: files), mono: false)
-        let code = resolve(settings.customCode, id: settings.codeID, list: FontCatalog.codeChoices(files: files), mono: true)
+    /// - Parameter explicitSystemFonts: Also emit a rule for SF Pro and SF Mono. Needed
+    ///   when the base style does not use them, so choosing them has to change something.
+    public static func css(settings: FontSettings, files: [String], baseURL: String, explicitSystemFonts: Bool = false) -> String {
+        let body = resolve(settings.customBody, id: settings.bodyID, list: FontCatalog.bodyChoices(files: files), mono: false, explicit: explicitSystemFonts)
+        let code = resolve(settings.customCode, id: settings.codeID, list: FontCatalog.codeChoices(files: files), mono: true, explicit: explicitSystemFonts)
         guard body != nil || code != nil else { return "" }
 
         var out = ""
@@ -176,14 +178,14 @@ public enum FontCSS {
 
     private struct Resolved { var family: String; var choice: FontChoice? }
 
-    private static func resolve(_ custom: String, id: String, list: [FontChoice], mono: Bool) -> Resolved? {
+    private static func resolve(_ custom: String, id: String, list: [FontChoice], mono: Bool, explicit: Bool) -> Resolved? {
         let typed = sanitize(custom)
         if !typed.isEmpty {
             return Resolved(family: "\"\(typed)\", " + (mono ? FontCatalog.systemMono.cssFamily : FontCatalog.systemSans.cssFamily), choice: nil)
         }
         guard !id.isEmpty, let choice = FontCatalog.choice(id: id, in: list) else { return nil }
         // The system defaults need no rule: that is what the base style already uses.
-        if choice.id == FontCatalog.systemSans.id || choice.id == FontCatalog.systemMono.id { return nil }
+        if !explicit, choice.id == FontCatalog.systemSans.id || choice.id == FontCatalog.systemMono.id { return nil }
         return Resolved(family: choice.cssFamily, choice: choice)
     }
 
