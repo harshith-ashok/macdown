@@ -396,8 +396,11 @@ static const CGFloat kIndent = 22.0;
     [self.highlightingThemeSelect removeAllItems];
 
     NSBundle *bundle = [NSBundle mainBundle];
-    NSArray *urls = [bundle URLsForResourcesWithExtension:@"css"
-                                             subdirectory:@"Prism/themes"];
+    NSArray *own = [bundle URLsForResourcesWithExtension:@"css"
+                                            subdirectory:@"CodeThemes"];
+    NSArray *urls = [own arrayByAddingObjectsFromArray:
+        [bundle URLsForResourcesWithExtension:@"css"
+                                 subdirectory:@"Prism/themes"]];
     NSMutableArray *titles = [NSMutableArray arrayWithCapacity:urls.count];
     for (NSURL *url in urls)
     {

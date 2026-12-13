@@ -91,4 +91,27 @@ final class PreviewFontTests: XCTestCase {
         XCTAssertFalse(families.isEmpty)
         XCTAssertTrue(families.allSatisfy { $0.contains("Georgia") }, "Printed with \(families)")
     }
+
+    /// The fonts inside the app have to load, not only be named.
+    func testBundledFontLoadsInThePreview() throws {
+        try configure("fonts:\n  body: JetBrains Mono Nerd Font\n")
+        let document = MPDocument()
+        document.makeWindowControllers()
+        _ = document.windowControllers.first?.window
+        defer { document.close() }
+        let preview = try XCTUnwrap(document.value(forKey: "previewController") as? PreviewController)
+        document.markdown = "Some text.\n"
+        (document.value(forKey: "renderer") as? MPRenderer)?.parseAndRenderNow()
+
+        var status = ""
+        waitUntil {
+            var done = false
+            preview.webView.evaluateJavaScript("Array.from(document.fonts).filter(f => f.family.indexOf('JetBrains') >= 0 && f.status !== 'unloaded').map(f => f.status).join()") { value, _ in
+                status = value as? String ?? ""; done = true
+            }
+            while !done { RunLoop.current.run(until: Date().addingTimeInterval(0.02)) }
+            return status.contains("loaded") || status.contains("error")
+        }
+        XCTAssertEqual(status, "loaded")
+    }
 }

@@ -1456,15 +1456,18 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
     for (NSWindowController *wc in self.windowControllers)
     {
         wc.window.titlebarAppearsTransparent = studio;
-        wc.window.backgroundColor =
-            studio ? MPStudioPalette.paper : NSColor.windowBackgroundColor;
+        wc.window.appearance =
+            studio ? self.editorStyler.palette.windowAppearance : nil;
+        wc.window.backgroundColor = studio
+            ? self.editorStyler.palette.paper : NSColor.windowBackgroundColor;
     }
     if (!studio)
         return;
     // A layer colour does not follow light and dark mode by itself.
     NSView *container = self.editorContainer;
     [container.effectiveAppearance performAsCurrentDrawingAppearance:^{
-        container.layer.backgroundColor = MPStudioPalette.paper.CGColor;
+        container.layer.backgroundColor =
+            self.editorStyler.palette.paper.CGColor;
     }];
 }
 
@@ -1510,7 +1513,7 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
         // This works around the possibile problem of divider's color being too
         // similar to both the editor and preview and being obscured.
         self.splitView.dividerColor =
-            self.editorStyler ? MPStudioPalette.line : nil;
+            self.editorStyler ? self.editorStyler.palette.line : nil;
     }
 }
 

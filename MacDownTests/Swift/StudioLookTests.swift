@@ -165,3 +165,49 @@ final class StudioPreviewTests: XCTestCase {
         XCTAssertNotNil(editor.textStorage?.attribute(.backgroundColor, at: 1, effectiveRange: nil))
     }
 }
+
+/// The editor, the window and the code colours follow the chosen theme.
+final class StudioThemeTests: XCTestCase {
+    private func builtIn(_ name: String) throws -> Theme {
+        let directory = try XCTUnwrap(Bundle.main.url(forResource: "BuiltinThemes", withExtension: nil))
+        return try ThemeManager(builtInDirectory: directory, userDirectory: directory.appendingPathComponent("none")).loadTheme(named: name)
+    }
+
+    private func rgb(_ color: NSColor, _ appearance: NSAppearance.Name) -> String {
+        var out = ""
+        NSAppearance(named: appearance)!.performAsCurrentDrawingAppearance {
+            let c = color.usingColorSpace(.sRGB)!
+            out = String(format: "#%02x%02x%02x", Int(c.redComponent * 255 + 0.5), Int(c.greenComponent * 255 + 0.5), Int(c.blueComponent * 255 + 0.5))
+        }
+        return out
+    }
+
+    func testFullBlackIsBlackInBothAppearances() throws {
+        let palette = StudioPalette(theme: try builtIn("Full Black"))
+        XCTAssertEqual(rgb(palette.paper, .aqua), "#000000")
+        XCTAssertEqual(rgb(palette.paper, .darkAqua), "#000000")
+        XCTAssertEqual(palette.windowAppearance?.name, .darkAqua)
+    }
+
+    func testFullWhiteIsWhiteWithABlueAccentEvenInDarkMode() throws {
+        let theme = try builtIn("Full White")
+        let palette = StudioPalette(theme: theme)
+        XCTAssertEqual(rgb(palette.paper, .darkAqua), "#ffffff")
+        XCTAssertEqual(rgb(palette.accent, .darkAqua), "#0a60ff")
+        XCTAssertEqual(palette.windowAppearance?.name, .aqua)
+        XCTAssertTrue(ThemeCSS.css(for: theme.variant(isDark: true), isDark: true).contains("color-scheme: light"))
+    }
+
+    func testWithoutAThemeTheEditorFollowsTheSystem() {
+        let palette = StudioPalette(theme: nil)
+        XCTAssertNil(palette.windowAppearance)
+        XCTAssertNotEqual(rgb(palette.paper, .aqua), rgb(palette.paper, .darkAqua))
+    }
+
+    func testNewCodeThemesAreBundled() {
+        for name in ["GitHub", "Xcode", "One-Dark", "Dracula"] {
+            XCTAssertTrue(MPHighlightingThemeURLForName(name)?.path.contains("CodeThemes") == true, name)
+        }
+        XCTAssertFalse(MPHighlightingThemeURLForName("twilight")?.path.contains("CodeThemes") == true)
+    }
+}

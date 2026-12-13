@@ -132,8 +132,12 @@ NSURL *MPHighlightingThemeURLForName(NSString *name)
         name = name.stringByDeletingPathExtension;
 
     NSBundle *bundle = [NSBundle mainBundle];
+    // MacDown's own themes first, then the ones that come with Prism.
     NSURL *url = [bundle URLForResource:name withExtension:@"css"
-                           subdirectory:@"Prism/themes"];
+                           subdirectory:@"CodeThemes"];
+    if (!url)
+        url = [bundle URLForResource:name withExtension:@"css"
+                        subdirectory:@"Prism/themes"];
 
     // Safty net: file not found, use default.
     if (!url)

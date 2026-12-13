@@ -1,28 +1,75 @@
 import AppKit
 
-/// Colours of the "Studio" editor theme. They match the Studio preview style and
-/// follow light and dark mode. All are solid.
+/// Colours of the "Studio" editor theme. With no theme chosen they match the
+/// Studio preview style and follow light and dark mode. With a theme from
+/// `config.yaml` they come from the theme, so both panes match. All are solid.
 @objc(MPStudioPalette)
 final class StudioPalette: NSObject {
-    private static func dynamic(_ light: UInt32, _ dark: UInt32) -> NSColor {
-        NSColor(name: nil) { appearance in
-            let value = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
-            return NSColor(srgbRed: CGFloat((value >> 16) & 0xFF) / 255,
-                           green: CGFloat((value >> 8) & 0xFF) / 255,
-                           blue: CGFloat(value & 0xFF) / 255, alpha: 1)
-        }
+    @objc let paper: NSColor
+    @objc let line: NSColor
+    let ink, inkSoft, inkFaint, surface, accent, link, heading, codeInk, mark, selection: NSColor
+    /// Set when the theme is only light or only dark: the window has to match it.
+    @objc let windowAppearance: NSAppearance?
+
+    private struct Colors {
+        var paper, ink, inkSoft, inkFaint, surface, line, accent, link, heading, codeInk, mark, selection: NSColor
     }
 
-    @objc static let paper = dynamic(0xFAF9F5, 0x262624)
-    static let ink = dynamic(0x1F1E1B, 0xE9E6DE)
-    static let inkSoft = dynamic(0x66645D, 0xADA99F)
-    static let inkFaint = dynamic(0xA5A298, 0x77746B)
-    static let surface = dynamic(0xF0EEE6, 0x1F1F1D)
-    @objc static let line = dynamic(0xE6E3D9, 0x3E3D39)
-    static let accent = dynamic(0xA84B2F, 0xE08E70)
-    static let codeInk = dynamic(0x8C3B22, 0xECA58B)
-    static let mark = dynamic(0xF6E3A1, 0x6B5A1E)
-    static let selection = dynamic(0xF0DCCF, 0x57433A)
+    private static func hex(_ value: UInt32) -> NSColor {
+        NSColor(srgbRed: CGFloat((value >> 16) & 0xFF) / 255, green: CGFloat((value >> 8) & 0xFF) / 255,
+                blue: CGFloat(value & 0xFF) / 255, alpha: 1)
+    }
+
+    private static let studioLight = Colors(
+        paper: hex(0xFAF9F5), ink: hex(0x1F1E1B), inkSoft: hex(0x66645D), inkFaint: hex(0xA5A298),
+        surface: hex(0xF0EEE6), line: hex(0xE6E3D9), accent: hex(0xA84B2F), link: hex(0xA84B2F),
+        heading: hex(0x1F1E1B), codeInk: hex(0x8C3B22), mark: hex(0xF6E3A1), selection: hex(0xF0DCCF))
+    private static let studioDark = Colors(
+        paper: hex(0x262624), ink: hex(0xE9E6DE), inkSoft: hex(0xADA99F), inkFaint: hex(0x77746B),
+        surface: hex(0x1F1F1D), line: hex(0x3E3D39), accent: hex(0xE08E70), link: hex(0xE08E70),
+        heading: hex(0xE9E6DE), codeInk: hex(0xECA58B), mark: hex(0x6B5A1E), selection: hex(0x57433A))
+
+    private static func colors(_ variant: ThemeVariant) -> Colors {
+        let ink = variant.editor.text
+        func token(_ name: String) -> ThemeColor? { variant.tokens[name]?.color }
+        let accent = token("list") ?? token("link") ?? variant.editor.caret
+        return Colors(
+            paper: variant.editor.background.nsColor, ink: ink.nsColor,
+            inkSoft: ink.withAlpha(0.72).nsColor, inkFaint: ink.withAlpha(0.42).nsColor,
+            surface: (variant.editor.lineHighlight ?? ink.withAlpha(0.06)).nsColor,
+            line: ink.withAlpha(0.14).nsColor, accent: accent.nsColor,
+            link: (token("link") ?? accent).nsColor, heading: (token("heading") ?? ink).nsColor,
+            codeInk: (token("code") ?? ink).nsColor, mark: ink.withAlpha(0.15).nsColor,
+            selection: variant.editor.selection.nsColor)
+    }
+
+    /// - Parameter theme: The theme from `config.yaml`, or nil for Studio's own colours.
+    init(theme: Theme?) {
+        let light: Colors, dark: Colors
+        switch theme?.appearance {
+        case nil:
+            (light, dark) = (Self.studioLight, Self.studioDark)
+            windowAppearance = nil
+        case .both?:
+            (light, dark) = (Self.colors(theme!.variant(isDark: false)), Self.colors(theme!.variant(isDark: true)))
+            windowAppearance = nil
+        case let appearance?:
+            light = Self.colors(theme!.variant(isDark: appearance == .dark))
+            dark = light
+            windowAppearance = NSAppearance(named: appearance == .dark ? .darkAqua : .aqua)
+        }
+        func pick(_ key: KeyPath<Colors, NSColor>) -> NSColor {
+            let first = light[keyPath: key], second = dark[keyPath: key]
+            return NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? second : first }
+        }
+        paper = pick(\.paper); ink = pick(\.ink); inkSoft = pick(\.inkSoft); inkFaint = pick(\.inkFaint)
+        surface = pick(\.surface); line = pick(\.line); accent = pick(\.accent); link = pick(\.link)
+        heading = pick(\.heading); codeInk = pick(\.codeInk); mark = pick(\.mark); selection = pick(\.selection)
+        super.init()
+    }
+
+    /// The colours for the theme that is active now.
+    @objc static func current() -> StudioPalette { StudioPalette(theme: ThemeService.shared.currentTheme()) }
 
     /// True for the theme name that selects the live styler.
     @objc static func isStudioTheme(_ name: String?) -> Bool { name == "Studio" }
@@ -38,10 +85,16 @@ final class StudioPalette: NSObject {
 final class MarkdownStyler: NSObject, NSTextStorageDelegate {
     private weak var textView: NSTextView?
     private let fonts: Fonts
+    @objc let palette: StudioPalette
     private let lineSpacing: CGFloat
     private var delimiters: [String] = []
 
-    @objc init(textView: NSTextView, font: NSFont, lineSpacing: CGFloat) {
+    @objc convenience init(textView: NSTextView, font: NSFont, lineSpacing: CGFloat) {
+        self.init(textView: textView, font: font, lineSpacing: lineSpacing, palette: .current())
+    }
+
+    init(textView: NSTextView, font: NSFont, lineSpacing: CGFloat, palette: StudioPalette) {
+        self.palette = palette
         self.textView = textView
         self.fonts = Fonts(base: font)
         self.lineSpacing = lineSpacing
@@ -53,10 +106,10 @@ final class MarkdownStyler: NSObject, NSTextStorageDelegate {
     @objc func attach() {
         guard let textView = textView, let storage = textView.textStorage else { return }
         storage.delegate = self
-        textView.insertionPointColor = StudioPalette.accent
-        textView.selectedTextAttributes = [.backgroundColor: StudioPalette.selection]
-        textView.backgroundColor = StudioPalette.paper
-        textView.textColor = StudioPalette.ink
+        textView.insertionPointColor = palette.accent
+        textView.selectedTextAttributes = [.backgroundColor: palette.selection]
+        textView.backgroundColor = palette.paper
+        textView.textColor = palette.ink
         textView.typingAttributes = baseAttributes
         restyleAll()
     }
@@ -179,7 +232,7 @@ final class MarkdownStyler: NSObject, NSTextStorageDelegate {
     }
 
     private var baseAttributes: [NSAttributedString.Key: Any] {
-        [.font: fonts.base, .foregroundColor: StudioPalette.ink, .paragraphStyle: paragraph()]
+        [.font: fonts.base, .foregroundColor: palette.ink, .paragraphStyle: paragraph()]
     }
 
     private func paragraph(headIndent: CGFloat = 0, before: CGFloat = 0) -> NSParagraphStyle {
@@ -217,14 +270,14 @@ final class MarkdownStyler: NSObject, NSTextStorageDelegate {
             storage.setAttributes(baseAttributes, range: range)
             switch kind {
             case .code:
-                storage.addAttributes([.font: fonts.mono, .backgroundColor: StudioPalette.surface], range: range)
+                storage.addAttributes([.font: fonts.mono, .backgroundColor: palette.surface], range: range)
             case .math:
-                storage.addAttributes([.font: fonts.mono, .foregroundColor: StudioPalette.inkSoft], range: range)
+                storage.addAttributes([.font: fonts.mono, .foregroundColor: palette.inkSoft], range: range)
             case .fenceDelimiter:
-                storage.addAttributes([.font: fonts.mono, .foregroundColor: StudioPalette.inkFaint,
-                                       .backgroundColor: StudioPalette.surface], range: range)
+                storage.addAttributes([.font: fonts.mono, .foregroundColor: palette.inkFaint,
+                                       .backgroundColor: palette.surface], range: range)
             case .mathDelimiter, .frontMatter:
-                storage.addAttributes([.font: fonts.mono, .foregroundColor: StudioPalette.inkFaint], range: range)
+                storage.addAttributes([.font: fonts.mono, .foregroundColor: palette.inkFaint], range: range)
             case .text:
                 styleText(storage, line: line, at: range.location)
             }
@@ -246,7 +299,7 @@ final class MarkdownStyler: NSObject, NSTextStorageDelegate {
             guard range.location != NSNotFound, range.length > 0 else { return }
             storage.addAttributes(attributes, range: shifted(range))
         }
-        func fade(_ range: NSRange) { add([.foregroundColor: StudioPalette.inkFaint], range) }
+        func fade(_ range: NSRange) { add([.foregroundColor: palette.inkFaint], range) }
         func first(_ regex: NSRegularExpression) -> NSTextCheckingResult? { regex.firstMatch(in: line, range: content) }
         let whole = NSRange(location: offset, length: ns.length)
 
@@ -261,25 +314,25 @@ final class MarkdownStyler: NSObject, NSTextStorageDelegate {
             baseFont = fonts.heading(level)
             storage.addAttributes([.font: baseFont,
                                    .paragraphStyle: paragraph(before: level < 3 ? 10 : 6)], range: whole)
-            if level > 4 { add([.foregroundColor: StudioPalette.inkSoft], content) }
+            add([.foregroundColor: level > 4 ? palette.inkSoft : palette.heading], content)
             fade(match.range(at: 1))
         } else if let match = first(Self.quote) {
             let prefix = ns.substring(with: match.range)
             let indent = (prefix as NSString).size(withAttributes: [.font: fonts.base]).width
             storage.addAttribute(.paragraphStyle, value: paragraph(headIndent: indent), range: whole)
-            add([.foregroundColor: StudioPalette.inkSoft], content)
-            add([.foregroundColor: StudioPalette.accent], match.range)
+            add([.foregroundColor: palette.inkSoft], content)
+            add([.foregroundColor: palette.accent], match.range)
         } else if let match = first(Self.list) {
             let prefix = ns.substring(with: match.range)
             let indent = (prefix as NSString).size(withAttributes: [.font: fonts.base]).width
             storage.addAttribute(.paragraphStyle, value: paragraph(headIndent: indent), range: whole)
-            add([.foregroundColor: StudioPalette.accent], match.range(at: 1))
+            add([.foregroundColor: palette.accent], match.range(at: 1))
             let box = match.range(at: 2)
             if box.location != NSNotFound {
-                add([.font: fonts.mono, .foregroundColor: StudioPalette.accent], box)
+                add([.font: fonts.mono, .foregroundColor: palette.accent], box)
                 if ns.substring(with: box).lowercased() == "[x]" {
                     let rest = NSRange(location: NSMaxRange(match.range), length: NSMaxRange(content) - NSMaxRange(match.range))
-                    add([.foregroundColor: StudioPalette.inkSoft], rest)
+                    add([.foregroundColor: palette.inkSoft], rest)
                 }
             }
         } else if line.hasPrefix("|") {
@@ -300,15 +353,15 @@ final class MarkdownStyler: NSObject, NSTextStorageDelegate {
 
         for match in Self.codeSpan.matches(in: line, range: content) {
             literal.append(match.range)
-            add([.font: fonts.mono, .foregroundColor: StudioPalette.codeInk,
-                 .backgroundColor: StudioPalette.surface], match.range)
+            add([.font: fonts.mono, .foregroundColor: palette.codeInk,
+                 .backgroundColor: palette.surface], match.range)
             let ticks = match.range(at: 1).length
             fade(NSRange(location: match.range.location, length: ticks))
             fade(NSRange(location: NSMaxRange(match.range) - ticks, length: ticks))
         }
         for match in Self.mathSpan.matches(in: line, range: content) where !isLiteral(match.range) {
             literal.append(match.range)
-            add([.font: fonts.mono, .foregroundColor: StudioPalette.inkSoft], match.range)
+            add([.font: fonts.mono, .foregroundColor: palette.inkSoft], match.range)
         }
         for match in Self.comment.matches(in: line, range: content) where !isLiteral(match.range) {
             literal.append(match.range)
@@ -317,12 +370,12 @@ final class MarkdownStyler: NSObject, NSTextStorageDelegate {
 
         for match in Self.link.matches(in: line, range: content) where !isLiteral(match.range(at: 1)) {
             fade(match.range(at: 1))
-            add([.foregroundColor: StudioPalette.accent], match.range(at: 2))
+            add([.foregroundColor: palette.link], match.range(at: 2))
             fade(match.range(at: 3))
             literal.append(match.range(at: 3))
         }
         for match in Self.autolink.matches(in: line, range: content) where !isLiteral(match.range) {
-            add([.foregroundColor: StudioPalette.accent], match.range)
+            add([.foregroundColor: palette.link], match.range)
             literal.append(match.range)
         }
 
@@ -350,10 +403,10 @@ final class MarkdownStyler: NSObject, NSTextStorageDelegate {
         }
         for match in Self.strike.matches(in: line, range: content) {
             wrapped(match, marker: 2, [.strikethroughStyle: NSUnderlineStyle.single.rawValue,
-                                       .foregroundColor: StudioPalette.inkSoft])
+                                       .foregroundColor: palette.inkSoft])
         }
         for match in Self.highlight.matches(in: line, range: content) {
-            wrapped(match, marker: 2, [.backgroundColor: StudioPalette.mark])
+            wrapped(match, marker: 2, [.backgroundColor: palette.mark])
         }
     }
 }

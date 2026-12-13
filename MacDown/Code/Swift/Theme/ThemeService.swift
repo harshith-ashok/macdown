@@ -37,7 +37,10 @@ final class ThemeService: NSObject {
         self.configDirectory = configDirectory
         let fontsFolder = Bundle.main.resourceURL?.appendingPathComponent("Fonts")
         self.fontFiles = fontFiles ?? fontsFolder.flatMap { try? FileManager.default.contentsOfDirectory(atPath: $0.path) } ?? []
-        self.fontBaseURL = fontBaseURL ?? fontsFolder.map { PreviewURL.previewURL(for: $0).absoluteString + "/" } ?? ""
+        // `appendingPathComponent("")` leaves exactly one trailing slash.
+        self.fontBaseURL = fontBaseURL ?? fontsFolder.map {
+            PreviewURL.previewURL(for: $0.appendingPathComponent("")).absoluteString
+        } ?? ""
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
         self.cacheDirectory = cacheDirectory
             ?? caches.appendingPathComponent(Bundle.main.bundleIdentifier ?? "MacDown").appendingPathComponent("Themes")
@@ -49,6 +52,22 @@ final class ThemeService: NSObject {
     @objc func previewStylesheetURL() -> URL? {
         let isDark = NSApp?.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         return previewStylesheetURL(isDark: isDark)
+    }
+
+    /// The same for an exported file, which must not load fonts from inside the app:
+    /// it names them, and a reader without them gets the fallback.
+    @objc func exportStylesheetURL() -> URL? {
+        guard let preview = previewStylesheetURL(),
+              let css = try? String(contentsOf: preview, encoding: .utf8) else { return nil }
+        guard css.contains("@font-face") else { return preview }
+        let portable = css.split(separator: "\n").filter { !$0.hasPrefix("@font-face") }.joined(separator: "\n") + "\n"
+        let url = preview.deletingPathExtension().appendingPathExtension("export.css")
+        do {
+            try portable.write(to: url, atomically: true, encoding: .utf8)
+        } catch {
+            return nil
+        }
+        return url
     }
 
     func previewStylesheetURL(isDark: Bool) -> URL? {
@@ -97,6 +116,13 @@ final class ThemeService: NSObject {
             css += "html body { font-size: \(size)px; }\n"
         }
         return css
+    }
+
+    /// The theme named in `config.yaml`, or nil if none is set.
+    func currentTheme() -> Theme? {
+        lock.lock(); defer { lock.unlock() }
+        loadIfNeeded()
+        return theme
     }
 
     /// The settings from `config.yaml` (defaults if there is no file or it is broken).

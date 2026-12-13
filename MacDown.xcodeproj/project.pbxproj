@@ -136,6 +136,7 @@
 		AEFF9CF4EE836E97B4672F10 /* QuickOpenController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83139408EE99C5FCB85D99AE /* QuickOpenController.swift */; };
 		AFF7CD859FD7BB05D4CEC8C8 /* GitModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F586EC703D31B54F45CD8E15 /* GitModels.swift */; };
 		B05D10BB97EEE473F022ABD4 /* PreviewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 418B7F9F593F6F7111EAECA0 /* PreviewController.swift */; };
+		B2D85229684D279ABE42FFB3 /* CodeThemes in Resources */ = {isa = PBXBuildFile; fileRef = 713D8F49BC67211C21BF23D6 /* CodeThemes */; };
 		B5C5C1666A506FEA86435D25 /* libPods-macdown-cmd.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 263367245B2D78A42C2F19D7 /* libPods-macdown-cmd.a */; };
 		BA49D551D54D1849FF49105B /* MultiSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDA5A8F949D161B2B90ED44E /* MultiSelection.swift */; };
 		BD76F50B9C468A4914BCF6C7 /* PreviewURL.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46CD7415089A8C0BB971D519 /* PreviewURL.swift */; };
@@ -573,6 +574,7 @@
 		5A00153502FC561FCC049AFC /* StudioLookTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StudioLookTests.swift; sourceTree = "<group>"; };
 		6737291494BF6B080B150883 /* ThemeServiceTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ThemeServiceTests.swift; sourceTree = "<group>"; };
 		6EACDCDDB85D62033AC139A0 /* MarkdownExtensionMaskerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MarkdownExtensionMaskerTests.swift; sourceTree = "<group>"; };
+		713D8F49BC67211C21BF23D6 /* CodeThemes */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = CodeThemes; path = MacDown/Resources/CodeThemes; sourceTree = "<group>"; };
 		7A8EA75FA95818275755F0B6 /* Pods-macdown-cmd.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-macdown-cmd.release.xcconfig"; path = "Pods/Target Support Files/Pods-macdown-cmd/Pods-macdown-cmd.release.xcconfig"; sourceTree = "<group>"; };
 		80AF0F089878ED26203CC848 /* AppConfigTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppConfigTests.swift; sourceTree = "<group>"; };
 		83139408EE99C5FCB85D99AE /* QuickOpenController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QuickOpenController.swift; sourceTree = "<group>"; };
@@ -912,6 +914,7 @@
 				AF444E5BC750D5724DEAFA71 /* KaTeX */,
 				D12E31E08EB0017E026177A9 /* Diagrams */,
 				E991F3DACF34FC08A20DE562 /* Fonts */,
+				713D8F49BC67211C21BF23D6 /* CodeThemes */,
 			);
 			sourceTree = "<group>";
 			usesTabs = 0;
@@ -1350,6 +1353,7 @@
 				3E008F34441BC95D14925958 /* KaTeX in Resources */,
 				CA17C5EBA695E065AAC07AEF /* Diagrams in Resources */,
 				ED6E9BC8EF676B0253A1AC9E /* Fonts in Resources */,
+				B2D85229684D279ABE42FFB3 /* CodeThemes in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

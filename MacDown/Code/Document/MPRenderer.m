@@ -191,6 +191,11 @@ NS_INLINE BOOL MPAreNilableStringsEqual(NSString *s1, NSString *s2)
 
 - (NSArray *)baseStylesheets
 {
+    return [self baseStylesheetsForExport:NO];
+}
+
+- (NSArray *)baseStylesheetsForExport:(BOOL)forExport
+{
     NSMutableArray *stylesheets = [NSMutableArray array];
     NSString *defaultStyleName =
         MPStylePathForName([self.delegate rendererStyleName:self]);
@@ -202,7 +207,9 @@ NS_INLINE BOOL MPAreNilableStringsEqual(NSString *s1, NSString *s2)
 
     // The YAML theme from ~/.config/macdown/config.yaml, if one is set. It
     // comes after the base style, so it can restyle it.
-    NSURL *themeURL = [[MPThemeService shared] previewStylesheetURL];
+    MPThemeService *themes = [MPThemeService shared];
+    NSURL *themeURL = forExport ? [themes exportStylesheetURL]
+                                : [themes previewStylesheetURL];
     if (themeURL)
         [stylesheets addObject:[MPStyleSheet CSSWithURL:themeURL]];
     return stylesheets;
@@ -502,7 +509,7 @@ NS_INLINE BOOL MPAreNilableStringsEqual(NSString *s1, NSString *s2)
     if (withStyles)
     {
         stylesOption = MPAssetEmbedded;
-        [styles addObjectsFromArray:self.baseStylesheets];
+        [styles addObjectsFromArray:[self baseStylesheetsForExport:YES]];
     }
     if (withHighlighting)
     {

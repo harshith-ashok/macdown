@@ -1,0 +1,13 @@
+/* Dracula code colours. */
+html body pre[class*="language-"], html body .code-card { background: #282a36; color: #f8f8f2; border-color: #44475a; text-shadow: none; }
+html body .code-card > pre[class*="language-"] { background: transparent; }
+html body pre code[class*="language-"] { background: none; color: #f8f8f2; text-shadow: none; }
+html body .code-card-header, html body .code-card-header button { color: #6272a4; border-color: #44475a; }
+html body .code-card-header button:hover { background: transparent; color: #f8f8f2; }
+html body .token.comment, html body .token.prolog, html body .token.doctype, html body .token.cdata { color: #6272a4; font-style: italic; }
+html body .token.keyword, html body .token.atrule, html body .token.selector, html body .token.important { color: #ff79c6; }
+html body .token.string, html body .token.attr-value, html body .token.char, html body .token.regex, html body .token.template-string { color: #f1fa8c; }
+html body .token.number, html body .token.boolean, html body .token.constant, html body .token.symbol, html body .token.unit { color: #bd93f9; }
+html body .token.function, html body .token.method, html body .token.attr-name, html body .token.property { color: #50fa7b; }
+html body .token.class-name, html body .token.builtin, html body .token.namespace, html body .token.tag { color: #8be9fd; }
+html body .token.operator, html body .token.punctuation, html body .token.entity, html body .token.url, html body .token.variable { color: #f8f8f2; background: none; }

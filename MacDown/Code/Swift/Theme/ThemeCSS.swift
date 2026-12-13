@@ -20,7 +20,10 @@ enum ThemeCSS {
     static func css(for variant: ThemeVariant, isDark: Bool) -> String {
         var out = "/* Generated from the MacDown theme. Do not edit. */\n"
         let bg = variant.preview.background.cssString, text = variant.preview.text.cssString
-        out += "html { color-scheme: \(isDark ? "dark" : "light"); background: \(bg); }\n"
+        // From the page colour, not the system setting: a light theme stays light
+        // (checkboxes, scroll bars) on a Mac in dark mode.
+        let dark = variant.preview.background.luminance < 0.5
+        out += "html { color-scheme: \(dark ? "dark" : "light"); background: \(bg); }\n"
         // The Studio style draws everything from these, including its dark mode,
         // so a theme has to replace all of them or the two palettes mix.
         let ink = variant.editor.text
@@ -59,6 +62,7 @@ enum ThemeCSS {
         }
         if let list = tokens["list"]?.color { out += "body li::marker { color: \(list.cssString); }\n" }
 
+        if let accent = tokens["link"]?.color { out += "body input[type=checkbox] { accent-color: \(accent.cssString); }\n" }
         // Code blocks sit on a slightly different background than the page.
         let codeBackground = variant.editor.lineHighlight ?? variant.editor.text.withAlpha(0.06)
         out += "body pre, body pre code { background: \(codeBackground.cssString); color: \(text); text-shadow: none; }\n"
