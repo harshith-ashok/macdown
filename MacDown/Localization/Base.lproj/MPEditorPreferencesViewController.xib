@@ -11,8 +11,6 @@
         <customObject id="-2" userLabel="File's Owner" customClass="MPEditorPreferencesViewController">
             <connections>
                 <outlet property="fontPreviewField" destination="g0N-qr-H8K" id="A0K-RP-kJ5"/>
-                <outlet property="themeFunctions" destination="jde-Kw-4ly" id="S31-JE-p3o"/>
-                <outlet property="themeSelect" destination="JZh-8k-zMC" id="bTD-KG-pOG"/>
                 <outlet property="view" destination="Hz6-mo-xeY" id="0bl-1N-x8E"/>
             </connections>
         </customObject>
@@ -38,14 +36,6 @@
                         <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
                     </textFieldCell>
                 </textField>
-                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="pwq-Pg-zCk">
-                    <rect key="frame" x="18" y="335" width="85" height="17"/>
-                    <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Theme:" id="vA9-IT-8Z7">
-                        <font key="font" metaFont="system"/>
-                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
-                        <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
-                    </textFieldCell>
-                </textField>
                 <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="4Ew-mW-Q4X">
                     <rect key="frame" x="18" y="278" width="85" height="17"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Text insets:" id="Ee6-Cj-SWW">
@@ -64,30 +54,6 @@
                         <action selector="showFontPanel:" target="-2" id="YLi-Kh-GgV"/>
                     </connections>
                 </button>
-                <popUpButton verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="JZh-8k-zMC">
-                    <rect key="frame" x="107" y="330" width="236" height="26"/>
-                    <popUpButtonCell key="cell" type="push" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" id="Zr8-Em-EhD">
-                        <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
-                        <font key="font" metaFont="menu"/>
-                        <menu key="menu" id="Ia1-VG-EWI"/>
-                    </popUpButtonCell>
-                    <connections>
-                        <action selector="changeTheme:" target="-2" id="zGE-AI-xkv"/>
-                    </connections>
-                </popUpButton>
-                <segmentedControl horizontalHuggingPriority="300" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="jde-Kw-4ly">
-                    <rect key="frame" x="346" y="331" width="118" height="24"/>
-                    <segmentedCell key="cell" borderStyle="border" alignment="left" style="rounded" trackingMode="momentary" id="GHX-3h-1HI">
-                        <font key="font" metaFont="smallSystem"/>
-                        <segments>
-                            <segment label="Reveal"/>
-                            <segment label="Reload" tag="1"/>
-                        </segments>
-                    </segmentedCell>
-                    <connections>
-                        <action selector="invokeStylesheetFunction:" target="-2" id="IjC-X0-SGd"/>
-                    </connections>
-                </segmentedControl>
                 <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="3ow-hg-Gmo">
                     <rect key="frame" x="217" y="279" width="17" height="17"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="center" title="×" id="g5w-Qw-Khw">
@@ -152,7 +118,7 @@
                         <binding destination="-2" name="value" keyPath="self.preferences.editorVerticalInset" id="mbR-4u-imj"/>
                     </connections>
                 </stepper>
-                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="lmO-8l-df9">
+                <textField horizontalCompressionResistancePriority="1000" horizontalHuggingPriority="251" verticalHuggingPriority="750" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="lmO-8l-df9">
                     <rect key="frame" x="18" y="308" width="85" height="17"/>
                     <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="right" title="Line spacing:" id="InD-Fc-CTS">
                         <font key="font" metaFont="system"/>
@@ -356,58 +322,49 @@
                 <constraint firstItem="77u-zZ-bC0" firstAttribute="leading" secondItem="3ow-hg-Gmo" secondAttribute="trailing" constant="5" id="6Tk-8W-iSy"/>
                 <constraint firstItem="77u-zZ-bC0" firstAttribute="top" secondItem="uUN-8R-G1c" secondAttribute="top" id="7tN-YB-ZdQ"/>
                 <constraint firstItem="6JP-Pc-JFd" firstAttribute="centerX" secondItem="Hz6-mo-xeY" secondAttribute="centerX" id="80z-Pl-92m"/>
-                <constraint firstItem="g0N-qr-H8K" firstAttribute="leading" secondItem="JZh-8k-zMC" secondAttribute="leading" id="8Oh-FM-4u7"/>
-                <constraint firstItem="jde-Kw-4ly" firstAttribute="leading" secondItem="JZh-8k-zMC" secondAttribute="trailing" constant="8" symbolic="YES" id="8tY-NH-DnD"/>
-                <constraint firstItem="lt1-Up-OVO" firstAttribute="leading" secondItem="pwq-Pg-zCk" secondAttribute="leading" id="BD0-LL-mdF"/>
                 <constraint firstItem="fRw-As-iJo" firstAttribute="centerY" secondItem="g0N-qr-H8K" secondAttribute="centerY" id="CJw-qd-AKE"/>
                 <constraint firstItem="3ow-hg-Gmo" firstAttribute="centerX" secondItem="Lsz-h7-qDe" secondAttribute="centerX" id="Czo-F2-Hrw"/>
                 <constraint firstItem="ogi-ll-Yii" firstAttribute="leading" secondItem="lmO-8l-df9" secondAttribute="trailing" constant="8" symbolic="YES" id="EJY-Kh-eHG"/>
                 <constraint firstItem="uWf-nW-3Ez" firstAttribute="leading" secondItem="4Ew-mW-Q4X" secondAttribute="trailing" constant="8" symbolic="YES" id="Ebs-3o-uIQ"/>
                 <constraint firstItem="77u-zZ-bC0" firstAttribute="trailing" secondItem="IAf-0I-hfF" secondAttribute="trailing" id="EvU-Fj-9Iw"/>
                 <constraint firstItem="g0N-qr-H8K" firstAttribute="trailing" secondItem="Lsz-h7-qDe" secondAttribute="trailing" id="F5X-dx-OhX"/>
-                <constraint firstItem="JZh-8k-zMC" firstAttribute="baseline" secondItem="jde-Kw-4ly" secondAttribute="baseline" id="FCA-Tm-kyA"/>
                 <constraint firstItem="lt1-Up-OVO" firstAttribute="baseline" secondItem="g0N-qr-H8K" secondAttribute="baseline" id="GHK-I4-pvT"/>
                 <constraint firstItem="uWf-nW-3Ez" firstAttribute="leading" secondItem="Lsz-h7-qDe" secondAttribute="leading" id="IAq-ru-tRy"/>
-                <constraint firstItem="fRw-As-iJo" firstAttribute="trailing" secondItem="jde-Kw-4ly" secondAttribute="trailing" id="JBe-Ak-IXS"/>
-                <constraint firstItem="g0N-qr-H8K" firstAttribute="centerX" secondItem="JZh-8k-zMC" secondAttribute="centerX" id="Jos-ix-2Eu"/>
                 <constraint firstItem="lt1-Up-OVO" firstAttribute="leading" secondItem="Hz6-mo-xeY" secondAttribute="leading" constant="20" symbolic="YES" id="M6j-cW-k5m"/>
                 <constraint firstItem="ogi-ll-Yii" firstAttribute="trailing" secondItem="77u-zZ-bC0" secondAttribute="trailing" id="NiP-y5-xoy"/>
                 <constraint firstItem="uWf-nW-3Ez" firstAttribute="top" secondItem="u4r-9h-qMR" secondAttribute="top" id="RAL-51-CQq"/>
-                <constraint firstItem="pwq-Pg-zCk" firstAttribute="centerY" secondItem="JZh-8k-zMC" secondAttribute="centerY" id="SYN-9K-HK4"/>
                 <constraint firstItem="g0N-qr-H8K" firstAttribute="top" secondItem="Hz6-mo-xeY" secondAttribute="top" constant="18" id="SbP-Ib-iit"/>
                 <constraint firstItem="3ow-hg-Gmo" firstAttribute="baseline" secondItem="77u-zZ-bC0" secondAttribute="baseline" id="TPu-fV-UYw"/>
                 <constraint firstItem="uUN-8R-G1c" firstAttribute="leading" secondItem="mql-gy-6Sv" secondAttribute="leading" id="UGx-LV-rXc"/>
                 <constraint firstItem="ogi-ll-Yii" firstAttribute="leading" secondItem="uWf-nW-3Ez" secondAttribute="leading" id="WB5-fM-goM"/>
                 <constraint firstItem="lmO-8l-df9" firstAttribute="baseline" secondItem="ogi-ll-Yii" secondAttribute="baseline" id="Y0t-cj-LBG"/>
                 <constraint firstItem="ogi-ll-Yii" firstAttribute="top" secondItem="qZo-S6-Vbh" secondAttribute="top" id="aL8-gj-vq6"/>
-                <constraint firstItem="JZh-8k-zMC" firstAttribute="top" secondItem="g0N-qr-H8K" secondAttribute="bottom" constant="8" id="ah1-Qh-uEt"/>
                 <constraint firstItem="IAf-0I-hfF" firstAttribute="leading" secondItem="JV2-Ef-pKx" secondAttribute="trailing" constant="8" symbolic="YES" id="ajD-64-9wA"/>
-                <constraint firstItem="JZh-8k-zMC" firstAttribute="leading" secondItem="ogi-ll-Yii" secondAttribute="leading" id="bic-GJ-gV5"/>
                 <constraint firstAttribute="bottom" secondItem="6JP-Pc-JFd" secondAttribute="bottom" constant="20" symbolic="YES" id="cLe-dQ-Qk4"/>
                 <constraint firstItem="u4r-9h-qMR" firstAttribute="leading" secondItem="uWf-nW-3Ez" secondAttribute="trailing" constant="2" id="cYE-fJ-7ua"/>
                 <constraint firstItem="qZo-S6-Vbh" firstAttribute="leading" secondItem="uUN-8R-G1c" secondAttribute="leading" id="cog-Xo-ej6"/>
                 <constraint firstAttribute="trailing" secondItem="fRw-As-iJo" secondAttribute="trailing" constant="20" symbolic="YES" id="d8R-tN-18L"/>
-                <constraint firstItem="Lsz-h7-qDe" firstAttribute="top" secondItem="IAf-0I-hfF" secondAttribute="bottom" constant="7" id="g9t-OT-3tA"/>
+                <constraint firstItem="Lsz-h7-qDe" firstAttribute="top" secondItem="IAf-0I-hfF" secondAttribute="bottom" constant="16" id="g9t-OT-3tA"/>
                 <constraint firstItem="3ow-hg-Gmo" firstAttribute="leading" secondItem="u4r-9h-qMR" secondAttribute="trailing" constant="7" id="hWe-Jw-rK4"/>
                 <constraint firstItem="lmO-8l-df9" firstAttribute="leading" secondItem="4Ew-mW-Q4X" secondAttribute="leading" id="jq9-fN-IU7"/>
-                <constraint firstItem="pwq-Pg-zCk" firstAttribute="leading" secondItem="lmO-8l-df9" secondAttribute="leading" id="jwy-gX-98g"/>
                 <constraint firstItem="4Ew-mW-Q4X" firstAttribute="leading" secondItem="JV2-Ef-pKx" secondAttribute="leading" id="kf7-1X-mUE"/>
                 <constraint firstItem="fRw-As-iJo" firstAttribute="leading" secondItem="g0N-qr-H8K" secondAttribute="trailing" constant="8" symbolic="YES" id="lSu-LG-mMS"/>
-                <constraint firstItem="ogi-ll-Yii" firstAttribute="top" secondItem="JZh-8k-zMC" secondAttribute="bottom" constant="6" id="oFI-Zo-giw"/>
                 <constraint firstItem="4Ew-mW-Q4X" firstAttribute="centerY" secondItem="uWf-nW-3Ez" secondAttribute="centerY" id="pPh-nG-IwR"/>
                 <constraint firstItem="qZo-S6-Vbh" firstAttribute="leading" secondItem="ogi-ll-Yii" secondAttribute="trailing" constant="2" id="sAQ-sP-9PS"/>
                 <constraint firstItem="JV2-Ef-pKx" firstAttribute="centerY" secondItem="IAf-0I-hfF" secondAttribute="centerY" id="tKd-ys-G9d"/>
-                <constraint firstItem="JZh-8k-zMC" firstAttribute="leading" secondItem="pwq-Pg-zCk" secondAttribute="trailing" constant="8" symbolic="YES" id="taD-nJ-XuJ"/>
                 <constraint firstItem="Lsz-h7-qDe" firstAttribute="leading" secondItem="rQX-Me-uOz" secondAttribute="trailing" constant="8" symbolic="YES" id="tbE-9v-ZLB"/>
                 <constraint firstItem="JV2-Ef-pKx" firstAttribute="leading" secondItem="rQX-Me-uOz" secondAttribute="leading" id="uJm-5m-W9o"/>
                 <constraint firstItem="uWf-nW-3Ez" firstAttribute="top" secondItem="ogi-ll-Yii" secondAttribute="bottom" constant="7" id="ufb-Rg-OjD"/>
                 <constraint firstItem="mql-gy-6Sv" firstAttribute="top" secondItem="uUN-8R-G1c" secondAttribute="bottom" constant="9" id="vio-Qs-pC3"/>
-                <constraint firstItem="JZh-8k-zMC" firstAttribute="trailing" secondItem="qZo-S6-Vbh" secondAttribute="trailing" id="vjm-Xa-Lom"/>
                 <constraint firstItem="rQX-Me-uOz" firstAttribute="leading" secondItem="6JP-Pc-JFd" secondAttribute="leading" id="w0C-Uw-gZM"/>
                 <constraint firstItem="6JP-Pc-JFd" firstAttribute="top" secondItem="Lsz-h7-qDe" secondAttribute="bottom" constant="20" id="wOE-hk-y5G"/>
                 <constraint firstItem="rQX-Me-uOz" firstAttribute="centerY" secondItem="Lsz-h7-qDe" secondAttribute="centerY" id="x4A-g1-Zgf"/>
                 <constraint firstItem="IAf-0I-hfF" firstAttribute="top" secondItem="uWf-nW-3Ez" secondAttribute="bottom" constant="10" symbolic="YES" id="yGE-5f-dmV"/>
                 <constraint firstItem="uWf-nW-3Ez" firstAttribute="baseline" secondItem="3ow-hg-Gmo" secondAttribute="baseline" id="zTx-gX-Jd9"/>
+                <constraint firstItem="qZo-S6-Vbh" firstAttribute="trailing" secondItem="g0N-qr-H8K" secondAttribute="trailing" id="uni-Th-004"/>
+                <constraint firstItem="lt1-Up-OVO" firstAttribute="leading" secondItem="lmO-8l-df9" secondAttribute="leading" id="uni-Th-001"/>
+                <constraint firstItem="g0N-qr-H8K" firstAttribute="leading" secondItem="ogi-ll-Yii" secondAttribute="leading" id="uni-Th-002"/>
+                <constraint firstItem="ogi-ll-Yii" firstAttribute="top" secondItem="g0N-qr-H8K" secondAttribute="bottom" constant="8" id="uni-Th-003"/>
             </constraints>
             <point key="canvasLocation" x="139" y="227"/>
         </customView>

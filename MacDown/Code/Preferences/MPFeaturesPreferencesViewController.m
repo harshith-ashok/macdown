@@ -8,7 +8,11 @@
 
 
 @interface MPFeaturesPreferencesViewController ()
+@property (strong) NSButton *syncThemes;
+@property (strong) NSTextField *themeLabel;
 @property (strong) NSPopUpButton *themePopUp;
+@property (strong) NSStackView *previewRow;
+@property (strong) NSPopUpButton *previewPopUp;
 @property (strong) NSButton *openInTabs;
 @property (strong) NSButton *ligatures;
 @property (strong) NSButton *lint;
@@ -18,11 +22,6 @@
 
 
 @implementation MPFeaturesPreferencesViewController
-
-static NSString *MPNoThemeTitle()
-{
-    return NSLocalizedString(@"None (use the CSS style)", @"Theme menu item");
-}
 
 #pragma mark - MASPreferencesViewController
 
@@ -69,6 +68,26 @@ static NSString *MPNoThemeTitle()
     return button;
 }
 
+- (NSPopUpButton *)themePopUpWithAction:(SEL)action
+{
+    NSPopUpButton *popUp = [[NSPopUpButton alloc] initWithFrame:NSZeroRect
+                                                      pullsDown:NO];
+    popUp.target = self;
+    popUp.action = action;
+    [popUp.widthAnchor constraintEqualToConstant:220.0].active = YES;
+    return popUp;
+}
+
+- (NSStackView *)rowWithLabel:(NSTextField *)label popUp:(NSPopUpButton *)popUp
+{
+    label.alignment = NSTextAlignmentRight;
+    [label.widthAnchor constraintEqualToConstant:60.0].active = YES;
+    NSStackView *row = [NSStackView stackViewWithViews:@[label, popUp]];
+    row.spacing = 8.0;
+    row.alignment = NSLayoutAttributeCenterY;
+    return row;
+}
+
 - (void)loadView
 {
     NSStackView *stack = [[NSStackView alloc] init];
@@ -77,24 +96,30 @@ static NSString *MPNoThemeTitle()
     stack.spacing = 4.0;
     stack.edgeInsets = NSEdgeInsetsMake(22.0, 28.0, 22.0, 28.0);
 
-    // Theme.
-    NSTextField *themeLabel = [NSTextField labelWithString:
-        NSLocalizedString(@"Theme:", @"")];
-    self.themePopUp = [[NSPopUpButton alloc] initWithFrame:NSZeroRect
-                                                 pullsDown:NO];
-    self.themePopUp.target = self;
-    self.themePopUp.action = @selector(changeTheme:);
-    [self.themePopUp.widthAnchor constraintGreaterThanOrEqualToConstant:200.0]
-        .active = YES;
-    NSStackView *themeRow = [NSStackView stackViewWithViews:@[
-        themeLabel, self.themePopUp]];
-    themeRow.spacing = 8.0;
-    themeRow.alignment = NSLayoutAttributeCenterY;
+    // Theme: one for both panes, or one each.
+    self.syncThemes = [NSButton checkboxWithTitle:
+        NSLocalizedString(@"Same theme for editor and preview", @"")
+        target:self action:@selector(toggleSyncThemes:)];
+    [stack addArrangedSubview:self.syncThemes];
+    [stack setCustomSpacing:8.0 afterView:self.syncThemes];
+
+    self.themeLabel = [NSTextField labelWithString:@""];
+    self.themePopUp = [self themePopUpWithAction:@selector(changeTheme:)];
+    NSStackView *themeRow = [self rowWithLabel:self.themeLabel
+                                         popUp:self.themePopUp];
     [stack addArrangedSubview:themeRow];
+    [stack setCustomSpacing:8.0 afterView:themeRow];
+
+    self.previewPopUp = [self themePopUpWithAction:@selector(changePreviewTheme:)];
+    self.previewRow = [self rowWithLabel:[NSTextField labelWithString:
+        NSLocalizedString(@"Preview:", @"")] popUp:self.previewPopUp];
+    [stack addArrangedSubview:self.previewRow];
+    // The hidden second row keeps its space, so the window does not resize.
+    stack.detachesHiddenViews = NO;
+
     NSTextField *themeNote = [NSTextField wrappingLabelWithString:
-        NSLocalizedString(@"Colours and fonts for the preview, layered on "
-                          @"top of the CSS style. Add your own YAML themes to "
-                          @"~/.config/macdown/themes.", @"")];
+        NSLocalizedString(@"Default follows light and dark mode. Add your own "
+                          @"YAML themes to ~/.config/macdown/themes.", @"")];
     themeNote.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
     themeNote.textColor = NSColor.secondaryLabelColor;
     themeNote.preferredMaxLayoutWidth = 400.0;
@@ -156,13 +181,7 @@ static NSString *MPNoThemeTitle()
 
 - (void)viewWillAppear
 {
-    [self.themePopUp removeAllItems];
-    [self.themePopUp addItemWithTitle:MPNoThemeTitle()];
-    [self.themePopUp.menu addItem:[NSMenuItem separatorItem]];
-    [self.themePopUp addItemsWithTitles:MPFeatureSettings.availableThemeNames];
-    NSString *current = MPFeatureSettings.themeName;
-    if (current.length)
-        [self.themePopUp selectItemWithTitle:current];
+    [self loadThemes];
 
     self.openInTabs.state = MPFeatureSettings.openInTabs
         ? NSControlStateValueOn : NSControlStateValueOff;
@@ -176,13 +195,58 @@ static NSString *MPNoThemeTitle()
         ? NSControlStateValueOn : NSControlStateValueOff;
 }
 
+#pragma mark - Themes
+
+- (void)fillPopUp:(NSPopUpButton *)popUp current:(NSString *)current
+{
+    [popUp removeAllItems];
+    [popUp addItemWithTitle:NSLocalizedString(@"Default", @"Theme menu item")];
+    [popUp.menu addItem:[NSMenuItem separatorItem]];
+    [popUp addItemsWithTitles:MPFeatureSettings.availableThemeNames];
+    if (current.length && [popUp itemWithTitle:current])
+        [popUp selectItemWithTitle:current];
+}
+
+- (void)loadThemes
+{
+    BOOL synced = MPFeatureSettings.themesSynced;
+    self.syncThemes.state = synced
+        ? NSControlStateValueOn : NSControlStateValueOff;
+    self.themeLabel.stringValue = synced
+        ? NSLocalizedString(@"Theme:", @"") : NSLocalizedString(@"Editor:", @"");
+    [self fillPopUp:self.themePopUp current:synced
+        ? MPFeatureSettings.themeName : MPFeatureSettings.editorThemeName];
+    [self fillPopUp:self.previewPopUp
+            current:MPFeatureSettings.previewThemeName];
+    self.previewRow.hidden = synced;
+}
+
+/** The first item is "Default", which is stored as no theme. */
+- (NSString *)themeNameInPopUp:(NSPopUpButton *)popUp
+{
+    return popUp.indexOfSelectedItem ? popUp.selectedItem.title : nil;
+}
+
 #pragma mark - Actions
+
+- (void)toggleSyncThemes:(NSButton *)sender
+{
+    MPFeatureSettings.themesSynced = sender.state == NSControlStateValueOn;
+    [self loadThemes];
+}
 
 - (void)changeTheme:(NSPopUpButton *)sender
 {
-    NSString *title = sender.selectedItem.title;
-    MPFeatureSettings.themeName =
-        [title isEqualToString:MPNoThemeTitle()] ? nil : title;
+    NSString *name = [self themeNameInPopUp:sender];
+    if (MPFeatureSettings.themesSynced)
+        MPFeatureSettings.themeName = name;
+    else
+        MPFeatureSettings.editorThemeName = name;
+}
+
+- (void)changePreviewTheme:(NSPopUpButton *)sender
+{
+    MPFeatureSettings.previewThemeName = [self themeNameInPopUp:sender];
 }
 
 - (void)toggleOpenInTabs:(NSButton *)sender

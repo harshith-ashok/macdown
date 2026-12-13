@@ -281,8 +281,8 @@ static NSString * const kMPDefaultHtmlStyleName = @"Studio";
  * @see -loadDefaultPreferences
  */
 /** Moves existing installs to the Studio look, once. The preview style and the
- *  editor theme always switch (the old ones stay selectable); fonts and spacing
- *  change only if they were still at their old defaults.
+ *  editor theme always switch; fonts and spacing change only if they were still
+ *  at their old defaults.
  */
 - (void)applyStudioLook
 {
@@ -321,6 +321,15 @@ static NSString * const kMPDefaultHtmlStyleName = @"Studio";
     {
         [self applyStudioLook];
         [defaults setBool:YES forKey:@"MPStudioLookApplied"];
+    }
+    // Colours now come from one theme setting (Settings > Features). The old
+    // per-pane style menus are gone, so nobody may be left on one of them.
+    if (![defaults boolForKey:@"MPThemeSettingsUnified"])
+    {
+        self.editorStyleName = kMPDefaultEditorThemeName;
+        self.htmlStyleName = kMPDefaultHtmlStyleName;
+        self.htmlHighlightingThemeName = @"";
+        [defaults setBool:YES forKey:@"MPThemeSettingsUnified"];
     }
     if (![defaults objectForKey:@"editorMaximumWidth"])
         self.editorMaximumWidth = 720.0;

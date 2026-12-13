@@ -938,6 +938,7 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
 
 - (void)didChangeConfig:(NSNotification *)notification
 {
+    [self.previewController applyAppearance];
     [self render:nil];
     [self setupEditor:@"editorBaseFontInfo"];
     [self.editorStatus configDidChange];
