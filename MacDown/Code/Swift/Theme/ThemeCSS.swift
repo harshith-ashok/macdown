@@ -21,6 +21,16 @@ enum ThemeCSS {
         var out = "/* Generated from the MacDown theme. Do not edit. */\n"
         let bg = variant.preview.background.cssString, text = variant.preview.text.cssString
         out += "html { color-scheme: \(isDark ? "dark" : "light"); background: \(bg); }\n"
+        // The Studio style draws everything from these, including its dark mode,
+        // so a theme has to replace all of them or the two palettes mix.
+        let ink = variant.editor.text
+        let surface = variant.editor.lineHighlight ?? ink.withAlpha(0.06)
+        let accent = variant.tokens["link"]?.color?.cssString ?? text
+        let codeInk = variant.tokens["code"]?.color?.cssString ?? text
+        out += ":root { --paper: \(bg); --ink: \(text); --ink-soft: \(ink.withAlpha(0.75).cssString); "
+        out += "--ink-faint: \(ink.withAlpha(0.55).cssString); --line: \(ink.withAlpha(0.14).cssString); "
+        out += "--surface: \(surface.cssString); --accent: \(accent); --accent-line: \(ink.withAlpha(0.25).cssString); "
+        out += "--code-ink: \(codeInk); --mark: \(ink.withAlpha(0.15).cssString); --select: \(ink.withAlpha(0.18).cssString); }\n"
         out += "body { background: \(bg); color: \(text);"
         if let width = variant.preview.contentWidth {
             out += " max-width: \(width)px; margin-left: auto; margin-right: auto;"

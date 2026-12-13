@@ -1,0 +1,8 @@
+# Studio is drawn by MacDown's own live styler (Swift/Editor/MarkdownStyler.swift),
+# which follows light and dark mode. This file only makes it appear in the
+# theme list; its colours are not used.
+
+editor
+foreground: 1f1e1b
+background: faf9f5
+caret: a84b2f

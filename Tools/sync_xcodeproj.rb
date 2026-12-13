@@ -61,6 +61,8 @@ sync_dir(project, tests, 'MacDownTests/Swift', 'SwiftTests')
 project.files.dup.each do |ref|
   path = ref.real_path.to_s
   next unless path.start_with?(ROOT) && !path.include?('/Pods/') && !File.exist?(path)
+  # These two are written during the build, so a fresh clone does not have them yet.
+  next if ['Resources/Prism', 'Dependency/version/version.h'].include?(ref.path)
   [app, tests].each do |t|
     t.build_phases.each do |phase|
       next unless phase.respond_to?(:files)

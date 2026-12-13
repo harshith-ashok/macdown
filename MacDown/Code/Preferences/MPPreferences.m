@@ -25,13 +25,13 @@ NSString * const MPDidDetectFreshInstallationNotification =
 
 static NSString * const kMPDefaultEditorFontNameKey = @"name";
 static NSString * const kMPDefaultEditorFontPointSizeKey = @"size";
-static NSString * const kMPDefaultEditorFontName = @"Menlo-Regular";
-static CGFloat    const kMPDefaultEditorFontPointSize = 14.0;
-static CGFloat    const kMPDefaultEditorHorizontalInset = 15.0;
-static CGFloat    const kMPDefaultEditorVerticalInset = 30.0;
-static CGFloat    const kMPDefaultEditorLineSpacing = 3.0;
-static NSString * const kMPDefaultEditorThemeName = @"Tomorrow+";
-static NSString * const kMPDefaultHtmlStyleName = @"GitHub2";
+static NSString * const kMPDefaultEditorFontName = @"MPSystemSerif";
+static CGFloat    const kMPDefaultEditorFontPointSize = 16.0;
+static CGFloat    const kMPDefaultEditorHorizontalInset = 32.0;
+static CGFloat    const kMPDefaultEditorVerticalInset = 36.0;
+static CGFloat    const kMPDefaultEditorLineSpacing = 6.0;
+static NSString * const kMPDefaultEditorThemeName = @"Studio";
+static NSString * const kMPDefaultHtmlStyleName = @"Studio";
 
 
 @implementation MPPreferences
@@ -141,14 +141,25 @@ static NSString * const kMPDefaultHtmlStyleName = @"GitHub2";
 
 - (NSFont *)editorBaseFont
 {
-    return [NSFont fontWithName:self.editorBaseFontName
-                           size:self.editorBaseFontSize];
+    NSString *name = self.editorBaseFontName;
+    CGFloat size = self.editorBaseFontSize;
+    // New York, the system serif, cannot be looked up by name.
+    if ([name isEqualToString:kMPDefaultEditorFontName])
+    {
+        NSFontDescriptor *descriptor = [[NSFont systemFontOfSize:size].fontDescriptor
+            fontDescriptorWithDesign:NSFontDescriptorSystemDesignSerif];
+        return [NSFont fontWithDescriptor:descriptor size:size];
+    }
+    return [NSFont fontWithName:name size:size];
 }
 
 - (void)setEditorBaseFont:(NSFont *)font
 {
+    NSString *name = font.fontName;
+    if ([name hasPrefix:@".NewYork"])
+        name = kMPDefaultEditorFontName;
     NSDictionary *info = @{
-        kMPDefaultEditorFontNameKey: font.fontName,
+        kMPDefaultEditorFontNameKey: name,
         kMPDefaultEditorFontPointSizeKey: @(font.pointSize)
     };
     self.editorBaseFontInfo = info;
@@ -269,11 +280,50 @@ static NSString * const kMPDefaultHtmlStyleName = @"GitHub2";
  *
  * @see -loadDefaultPreferences
  */
+/** Moves existing installs to the Studio look, once. The preview style and the
+ *  editor theme always switch (the old ones stay selectable); fonts and spacing
+ *  change only if they were still at their old defaults.
+ */
+- (void)applyStudioLook
+{
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    self.editorStyleName = kMPDefaultEditorThemeName;
+    self.htmlStyleName = kMPDefaultHtmlStyleName;
+    self.htmlHighlightingThemeName = @"";
+
+    NSString *font = self.editorBaseFontName;
+    if (!font || ([font isEqualToString:@"Menlo-Regular"]
+                  && self.editorBaseFontSize == 14.0))
+    {
+        self.editorBaseFontInfo = @{
+            kMPDefaultEditorFontNameKey: kMPDefaultEditorFontName,
+            kMPDefaultEditorFontPointSizeKey: @(kMPDefaultEditorFontPointSize),
+        };
+    }
+    void (^upgrade)(NSString *, double, double) =
+        ^(NSString *key, double oldValue, double newValue) {
+            id value = [defaults objectForKey:key];
+            if (!value || [value doubleValue] == oldValue)
+                [defaults setDouble:newValue forKey:key];
+        };
+    upgrade(@"editorHorizontalInset", 15.0, kMPDefaultEditorHorizontalInset);
+    upgrade(@"editorVerticalInset", 30.0, kMPDefaultEditorVerticalInset);
+    upgrade(@"editorLineSpacing", 3.0, kMPDefaultEditorLineSpacing);
+    upgrade(@"editorMaximumWidth", 1000.0, 720.0);
+    if (![defaults boolForKey:@"editorWidthLimited"])
+        self.editorWidthLimited = YES;
+}
+
 - (void)loadDefaultUserDefaults
 {
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    if (![defaults boolForKey:@"MPStudioLookApplied"])
+    {
+        [self applyStudioLook];
+        [defaults setBool:YES forKey:@"MPStudioLookApplied"];
+    }
     if (![defaults objectForKey:@"editorMaximumWidth"])
-        self.editorMaximumWidth = 1000.0;
+        self.editorMaximumWidth = 720.0;
     if (![defaults objectForKey:@"editorAutoIncrementNumberedLists"])
         self.editorAutoIncrementNumberedLists = YES;
     if (![defaults objectForKey:@"editorInsertPrefixInBlock"])

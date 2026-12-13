@@ -143,11 +143,13 @@
 		CA17C5EBA695E065AAC07AEF /* Diagrams in Resources */ = {isa = PBXBuildFile; fileRef = D12E31E08EB0017E026177A9 /* Diagrams */; };
 		D465E6978E07BFF9EC260338 /* DirectoryWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33E168F75B211C6F1FD26E69 /* DirectoryWatcher.swift */; };
 		D6F2416B8ABAF76120303FAF /* PreviewSchemeHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCB77FB58647EE9FC9C4163B /* PreviewSchemeHandler.swift */; };
+		E78D67C51C181325BCA4999C /* StudioLookTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A00153502FC561FCC049AFC /* StudioLookTests.swift */; };
 		EBE280912D1830B6808EB430 /* SidebarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D253E1A130020F2A6AC2F945 /* SidebarController.swift */; };
 		EBFE3157737058F5A63699C8 /* libPods-MacDownTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 3C949FDE45493AE77DAD9BF4 /* libPods-MacDownTests.a */; };
 		ED6E9BC8EF676B0253A1AC9E /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = E991F3DACF34FC08A20DE562 /* Fonts */; };
 		EDDC572136E307B0216CEFDD /* MathPreviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F94F6A2763E7688ED58DCC0B /* MathPreviewTests.swift */; };
 		F1B6DB85C5E64F83AA0F1E0A /* PrismLanguages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C338E2565DF5E5451027C3E /* PrismLanguages.swift */; };
+		F288A87D9AE488706927073A /* MarkdownStyler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8B8DFD0EE8106BD45B86CC7 /* MarkdownStyler.swift */; };
 		FA10DA3BCCA684E1C4FBCCF6 /* MPMarkdownEngine.m in Sources */ = {isa = PBXBuildFile; fileRef = EFB765E471A177E0A751EFA7 /* MPMarkdownEngine.m */; };
 /* End PBXBuildFile section */
 
@@ -566,6 +568,7 @@
 		4C338E2565DF5E5451027C3E /* PrismLanguages.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PrismLanguages.swift; sourceTree = "<group>"; };
 		4DBAA63927A60EB2150642B3 /* Pods-macdown-cmd.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-macdown-cmd.debug.xcconfig"; path = "Pods/Target Support Files/Pods-macdown-cmd/Pods-macdown-cmd.debug.xcconfig"; sourceTree = "<group>"; };
 		5998E07DEF5D3A088492B330 /* AppConfigStoreTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppConfigStoreTests.swift; sourceTree = "<group>"; };
+		5A00153502FC561FCC049AFC /* StudioLookTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StudioLookTests.swift; sourceTree = "<group>"; };
 		6737291494BF6B080B150883 /* ThemeServiceTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ThemeServiceTests.swift; sourceTree = "<group>"; };
 		6EACDCDDB85D62033AC139A0 /* MarkdownExtensionMaskerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MarkdownExtensionMaskerTests.swift; sourceTree = "<group>"; };
 		7A8EA75FA95818275755F0B6 /* Pods-macdown-cmd.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-macdown-cmd.release.xcconfig"; path = "Pods/Target Support Files/Pods-macdown-cmd/Pods-macdown-cmd.release.xcconfig"; sourceTree = "<group>"; };
@@ -592,6 +595,7 @@
 		B3592786ED8C977E92667A47 /* DocumentPreviewIntegrationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DocumentPreviewIntegrationTests.swift; sourceTree = "<group>"; };
 		B570A3FC3D7E832EF94EF478 /* MPPreferences+Markdown.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = "MPPreferences+Markdown.m"; sourceTree = "<group>"; };
 		B605FD543F9FE6C0AD3194C1 /* PreviewTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PreviewTests.swift; sourceTree = "<group>"; };
+		B8B8DFD0EE8106BD45B86CC7 /* MarkdownStyler.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MarkdownStyler.swift; sourceTree = "<group>"; };
 		BA1EF571403671197CA19B70 /* MultiSelectionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MultiSelectionTests.swift; sourceTree = "<group>"; };
 		BB43D3576B294457C566C72F /* MPGeneralPreferencesLayoutTests.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = MPGeneralPreferencesLayoutTests.m; sourceTree = "<group>"; };
 		BCB77FB58647EE9FC9C4163B /* PreviewSchemeHandler.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PreviewSchemeHandler.swift; sourceTree = "<group>"; };
@@ -1043,6 +1047,7 @@
 			children = (
 				BDA5A8F949D161B2B90ED44E /* MultiSelection.swift */,
 				BF09368828F152344595306D /* EditorStatusController.swift */,
+				B8B8DFD0EE8106BD45B86CC7 /* MarkdownStyler.swift */,
 			);
 			name = Editor;
 			path = Editor;
@@ -1069,6 +1074,7 @@
 				D28FC959B4639D3B2BD54413 /* FontConfigTests.swift */,
 				5998E07DEF5D3A088492B330 /* AppConfigStoreTests.swift */,
 				E7DDF90E70CF4CD9916F56C6 /* SidebarTests.swift */,
+				5A00153502FC561FCC049AFC /* StudioLookTests.swift */,
 			);
 			name = SwiftTests;
 			path = MacDownTests/Swift;
@@ -1569,6 +1575,7 @@
 				4A2AF5910CABE72FDFAF151A /* MPFeaturesPreferencesViewController.m in Sources */,
 				AEFF9CF4EE836E97B4672F10 /* QuickOpenController.swift in Sources */,
 				EBE280912D1830B6808EB430 /* SidebarController.swift in Sources */,
+				F288A87D9AE488706927073A /* MarkdownStyler.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1601,6 +1608,7 @@
 				067C801E4BE988B7385730E9 /* AppConfigStoreTests.swift in Sources */,
 				3E3E57D435F9C8626A818C38 /* SidebarTests.swift in Sources */,
 				7B1775C6D3EB87677860856B /* MPGeneralPreferencesLayoutTests.m in Sources */,
+				E78D67C51C181325BCA4999C /* StudioLookTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

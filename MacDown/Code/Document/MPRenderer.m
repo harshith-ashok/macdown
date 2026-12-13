@@ -208,13 +208,21 @@ NS_INLINE BOOL MPAreNilableStringsEqual(NSString *s1, NSString *s2)
     return stylesheets;
 }
 
+- (BOOL)usesStudioStyle
+{
+    return [[self.delegate rendererStyleName:self] isEqualToString:@"Studio"];
+}
+
 - (NSArray *)prismStylesheets
 {
     NSString *name = [self.delegate rendererHighlightingThemeName:self];
-    MPAsset *stylesheet =
-        [MPStyleSheet CSSWithURL:MPHighlightingThemeURLForName(name)];
-
-    NSMutableArray *stylesheets = [NSMutableArray arrayWithObject:stylesheet];
+    NSMutableArray *stylesheets = [NSMutableArray array];
+    // Studio has its own code colours; a theme picked by name still applies.
+    if (name.length || ![self usesStudioStyle])
+    {
+        [stylesheets addObject:
+            [MPStyleSheet CSSWithURL:MPHighlightingThemeURLForName(name)]];
+    }
 
     if (self.markdownOptions.lineNumbers)
     {
@@ -361,6 +369,9 @@ NS_INLINE BOOL MPAreNilableStringsEqual(NSString *s1, NSString *s2)
 {
     id<MPRendererDelegate> d = self.delegate;
     NSMutableArray *scripts = [NSMutableArray array];
+    NSURL *codeBlocks = MPExtensionURL(@"code-blocks", @"js");
+    if (codeBlocks && [self usesStudioStyle])
+        [scripts addObject:[MPScript javaScriptWithURL:codeBlocks]];
     if (self.markdownOptions.taskList)
     {
         NSURL *url = MPExtensionURL(@"tasklist", @"js");

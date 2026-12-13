@@ -387,6 +387,9 @@ NS_INLINE void treat()
         {
             NSString *name = fileSource.lastPathComponent;
             NSURL *fileTarget = [dirTarget URLByAppendingPathComponent:name];
+            // The Studio style belongs to the app, so updates replace it.
+            if ([name isEqualToString:@"Studio.css"])
+                [manager removeItemAtURL:fileTarget error:NULL];
             if (![manager fileExistsAtPath:fileTarget.path])
                 [manager copyItemAtURL:fileSource toURL:fileTarget error:NULL];
         }

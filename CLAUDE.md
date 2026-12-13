@@ -62,6 +62,7 @@ Headless and unit tested; several are not wired into the UI yet (see the Status 
 - `Diagrams` (resources, not Swift): `Resources/Diagrams` loaders for Mermaid and Vega-Lite (lazy, offline in the app, pinned CDN in exported HTML).
 - `Preview/` – `PreviewController`, `PreviewSchemeHandler`, `PreviewURL`.
 - `Markdown/` – `CMarkEngine`, `MarkdownExtensionMasker`, `TableOfContents`, `AlertBox`, `DocumentOutline`.
+- `Editor/MarkdownStyler` – the "Studio" editor theme (live, default): a native `NSTextStorage` styler used instead of `peg-markdown-highlight`. Its preview twin is `Resources/Styles/Studio.css` plus `Extensions/code-blocks.js`; `copyFiles` overwrites the user's copy of `Studio.css` on launch, and `ThemeCSS` must set every `:root` colour variable it declares. `MPPreferences applyStudioLook` moved existing installs over once (`MPStudioLookApplied`).
 - `Lint/` – `Linter` (8 rules, UTF-16 ranges).
 - `Git/` – `GitRunner`/`GitRepository` (system git; async).
 - `Workspace/` – `WorkspaceTree`, `FuzzyMatcher`, `DirectoryWatcher`.
