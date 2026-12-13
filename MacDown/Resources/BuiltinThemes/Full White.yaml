@@ -2,25 +2,25 @@ name: Full White
 appearance: light
 editor:
   background: "#ffffff"
-  text: "#000000"
-  caret: "#000000"
-  selection: "#cfe3ff"
-  line-highlight: "#f2f2f2"
+  text: "#111111"
+  caret: "#0a60ff"
+  selection: "#cfe0ff"
+  line-highlight: "#f5f7fa"
 tokens:
   heading: { color: "#000000", bold: true }
-  emphasis: { color: "#000000", italic: true }
+  emphasis: { color: "#111111", italic: true }
   strong: { color: "#000000", bold: true }
-  link: { color: "#0033cc" }
-  code: { color: "#006600" }
-  quote: { color: "#555555", italic: true }
-  list: { color: "#333333" }
-  keyword: { color: "#b00020" }
-  string: { color: "#0b5d00" }
-  number: { color: "#8a4600" }
-  comment: { color: "#6a6a6a", italic: true }
-  function: { color: "#5b21b6" }
-  type: { color: "#8a4600" }
+  link: { color: "#0a60ff" }
+  code: { color: "#0a4fd1" }
+  quote: { color: "#5b6270", italic: true }
+  list: { color: "#0a60ff" }
+  keyword: { color: "#cf222e" }
+  string: { color: "#0a3069" }
+  number: { color: "#0550ae" }
+  comment: { color: "#59636e", italic: true }
+  function: { color: "#8250df" }
+  type: { color: "#953800" }
 preview:
   background: "#ffffff"
-  text: "#000000"
+  text: "#111111"
   content-width: 760

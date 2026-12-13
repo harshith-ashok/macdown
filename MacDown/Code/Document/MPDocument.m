@@ -105,6 +105,8 @@ typedef NS_ENUM(NSUInteger, MPWordCountType) {
 @property (strong) IBOutlet MPToolbarController *toolbarController;
 @property (copy, nonatomic) NSString *autosaveName;
 @property (strong) HGMarkdownHighlighter *highlighter;
+/** Non-nil while the Studio editor theme is in use (instead of highlighter). */
+@property (strong) MPMarkdownStyler *editorStyler;
 @property (strong) MPRenderer *renderer;
 @property CGFloat previousSplitRatio;
 @property BOOL manualRender;
@@ -354,7 +356,10 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
         self.editor.string = self.loadedString;
         self.loadedString = nil;
         [self.renderer parseAndRenderNow];
-        [self.highlighter parseAndHighlightNow];
+        if (self.editorStyler)
+            [self.editorStyler restyleAll];
+        else
+            [self.highlighter parseAndHighlightNow];
     }
 }
 
@@ -367,6 +372,8 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
         self.needsToUnregister = NO;
 
         // Need to cleanup these so that callbacks won't crash the app.
+        [self.editorStyler detach];
+        self.editorStyler = nil;
         [self.highlighter deactivate];
         self.highlighter.targetTextView = nil;
         self.highlighter = nil;
@@ -499,10 +506,11 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
     info.horizontalPagination = NSAutoPagination;
     info.verticalPagination = NSAutoPagination;
     info.verticallyCentered = NO;
-    info.topMargin = 50.0;
-    info.leftMargin = 0.0;
-    info.rightMargin = 0.0;
-    info.bottomMargin = 50.0;
+    // About 2 cm on every side, in points.
+    info.topMargin = 60.0;
+    info.leftMargin = 56.0;
+    info.rightMargin = 56.0;
+    info.bottomMargin = 60.0;
     return info;
 }
 
@@ -530,10 +538,14 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
         if (contextInfo)
             [invocation setArgument:&contextInfo atIndex:2];
     }
-    [super printDocumentWithSettings:printSettings
-                      showPrintPanel:showPrintPanel delegate:self
-                    didPrintSelector:@selector(document:didPrint:context:)
-                         contextInfo:(void *)invocation];
+    [self.previewController prepareForPrinting:^{
+        // Retained here and released in -document:didPrint:context:, which
+        // runs later, after this method has returned.
+        [super printDocumentWithSettings:printSettings
+                          showPrintPanel:showPrintPanel delegate:self
+                        didPrintSelector:@selector(document:didPrint:context:)
+                             contextInfo:(__bridge_retained void *)invocation];
+    }];
 }
 
 - (BOOL)validateUserInterfaceItem:(id<NSValidatedUserInterfaceItem>)item
@@ -986,7 +998,7 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
 {
     if (object == self.editor)
     {
-        if (!self.highlighter.isActive)
+        if (!self.highlighter.isActive && !self.editorStyler)
             return;
         id value = change[NSKeyValueChangeNewKey];
         NSString *preferenceKey = MPEditorPreferenceKeyWithValueKey(keyPath);
@@ -995,7 +1007,7 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
     }
     else if (object == [NSUserDefaults standardUserDefaults])
     {
-        if (self.highlighter.isActive)
+        if (self.highlighter.isActive || self.editorStyler)
             [self setupEditor:keyPath];
         [self redrawDivider];
     }
@@ -1324,6 +1336,8 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
             || [changedKey isEqualToString:@"editorStyleName"]
             || [changedKey isEqualToString:@"editorLineSpacing"])
     {
+        [self.editorStyler detach];
+        self.editorStyler = nil;
         NSMutableParagraphStyle *style = [[NSMutableParagraphStyle alloc] init];
         style.lineSpacing = self.preferences.editorLineSpacing;
         self.editor.defaultParagraphStyle = [style copy];
@@ -1340,7 +1354,14 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
         [self.highlighter readClearTextStylesFromTextView];
 
         NSString *themeName = [self.preferences.editorStyleName copy];
-        if (themeName.length)
+        if ([MPStudioPalette isStudioTheme:themeName] && font)
+        {
+            self.editorStyler = [[MPMarkdownStyler alloc]
+                initWithTextView:self.editor font:font
+                     lineSpacing:self.preferences.editorLineSpacing];
+            [self.editorStyler attach];
+        }
+        else if (themeName.length)
         {
             NSString *path = MPThemePathForName(themeName);
             NSString *themeString = MPReadFileOfPath(path);
@@ -1356,6 +1377,7 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
         if (backgroundCGColor)
             layer.backgroundColor = backgroundCGColor;
         self.editorContainer.layer = layer;
+        [self applyWindowLook];
     }
     
     if ([changedKey isEqualToString:@"editorBaseFontInfo"])
@@ -1425,8 +1447,33 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
         }
     }
 
-    [self.highlighter activate];
+    if (!self.editorStyler)
+        [self.highlighter activate];
     self.editor.automaticLinkDetectionEnabled = NO;
+}
+
+/** With the Studio theme the title bar and the editor's margins are the same
+ *  solid paper colour as the text.
+ */
+- (void)applyWindowLook
+{
+    BOOL studio = (self.editorStyler != nil);
+    for (NSWindowController *wc in self.windowControllers)
+    {
+        wc.window.titlebarAppearsTransparent = studio;
+        wc.window.appearance =
+            studio ? self.editorStyler.palette.windowAppearance : nil;
+        wc.window.backgroundColor = studio
+            ? self.editorStyler.palette.paper : NSColor.windowBackgroundColor;
+    }
+    if (!studio)
+        return;
+    // A layer colour does not follow light and dark mode by itself.
+    NSView *container = self.editorContainer;
+    [container.effectiveAppearance performAsCurrentDrawingAppearance:^{
+        container.layer.backgroundColor =
+            self.editorStyler.palette.paper.CGColor;
+    }];
 }
 
 - (void)adjustEditorInsets
@@ -1438,9 +1485,7 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
         CGFloat editorWidth = self.editor.frame.size.width;
         CGFloat maxWidth = self.preferences.editorMaximumWidth;
         if (editorWidth > 2 * x + maxWidth)
-            x = (editorWidth - maxWidth) * 0.45;
-        // We tend to expect things in an editor to shift to left a bit.
-        // Hence the 0.45 instead of 0.5 (which whould feel a bit too much).
+            x = (editorWidth - maxWidth) * 0.5;
     }
     self.editor.textContainerInset = NSMakeSize(x, y);
 }
@@ -1472,7 +1517,8 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
         // If both sides are visible, draw a default "transparent" divider.
         // This works around the possibile problem of divider's color being too
         // similar to both the editor and preview and being obscured.
-        self.splitView.dividerColor = nil;
+        self.splitView.dividerColor =
+            self.editorStyler ? self.editorStyler.palette.line : nil;
     }
 }
 
@@ -1643,10 +1689,13 @@ current file somewhere to enable this feature.", \
 - (void)document:(NSDocument *)doc didPrint:(BOOL)ok context:(void *)context
 {
     if ([doc respondsToSelector:@selector(setPrinting:)])
+    {
         ((MPDocument *)doc).printing = NO;
+        [((MPDocument *)doc).previewController finishPrinting];
+    }
     if (context)
     {
-        NSInvocation *invocation = (__bridge NSInvocation *)context;
+        NSInvocation *invocation = (__bridge_transfer NSInvocation *)context;
         if ([invocation isKindOfClass:[NSInvocation class]])
         {
             [invocation setArgument:&doc atIndex:0];

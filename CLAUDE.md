@@ -62,6 +62,7 @@ Headless and unit tested; several are not wired into the UI yet (see the Status 
 - `Diagrams` (resources, not Swift): `Resources/Diagrams` loaders for Mermaid and Vega-Lite (lazy, offline in the app, pinned CDN in exported HTML).
 - `Preview/` – `PreviewController`, `PreviewSchemeHandler`, `PreviewURL`.
 - `Markdown/` – `CMarkEngine`, `MarkdownExtensionMasker`, `TableOfContents`, `AlertBox`, `DocumentOutline`.
+- `Editor/MarkdownStyler` – the "Studio" editor theme (live, default): a native `NSTextStorage` styler used instead of `peg-markdown-highlight`. Its preview twin is `Resources/Styles/Studio.css` plus `Extensions/code-blocks.js`; `copyFiles` overwrites the user's copy of `Studio.css` on launch, and `ThemeCSS` must set every `:root` colour variable it declares. `MPPreferences applyStudioLook` moved existing installs over once (`MPStudioLookApplied`).
 - `Lint/` – `Linter` (8 rules, UTF-16 ranges).
 - `Git/` – `GitRunner`/`GitRepository` (system git; async).
 - `Workspace/` – `WorkspaceTree`, `FuzzyMatcher`, `DirectoryWatcher`.
@@ -76,9 +77,11 @@ Gotcha: directory listings can return `/private/var/...` for `/var/...`. Never c
 
 `MPPreviewController` (Swift) creates the web view in code: the nib only holds a placeholder view, because a `WKURLSchemeHandler` must be set before a `WKWebView` exists. Local files are served through the custom scheme `macdown-file://` (same paths as `file://`; `PreviewSchemeHandler`); `PreviewURL.rewrite` converts `src/href="file://..."` in the page. The page reports its scroll position and size (`PreviewScripts.metrics`); the math-done signal (`MathJaxListener.invokeCallbackForKey_('End')`, a shim kept from the MathJax days) comes from `Resources/KaTeX/katex-init.js`, which loads the bundled KaTeX only if the page has math. Exported HTML uses pinned jsDelivr links instead. Tests: `PreviewTests.swift` (real `WKWebView`), `DocumentPreviewIntegrationTests.swift` (real document window from the nib).
 
+**Print and PDF** are always light. `Resources/Extensions/print.css` (added last, to every preview style) holds the paper layout; page margins are in `MPDocument printInfo`. Before printing, `PreviewController.prepareForPrinting` waits for the page, keeps titles with what follows (`PreviewScripts.keepTogether`, because WebKit ignores `break-after`) and draws light copies of dark diagrams; `finishPrinting` undoes it. `ThemeCSS` puts dark themes inside `@media screen`.
+
 ## iPhone/iPad viewer, fonts and themes
 
-`Viewer/` is a separate universal iOS app (read-only Obsidian vault viewer) on the `ViewerCore` Swift package; see `Viewer/README.md`. Build with `Tools/ipad/build-ipa.sh`; regenerate the Xcode project with `ruby Tools/ipad/make_project.rb`. Themes (`MacDown/Resources/BuiltinThemes`, 19 YAML files) and `Theme/FontCatalog.swift` are shared by the macOS app and the viewer (symlinked into `Viewer/Sources/ViewerCore/Shared`). macOS fonts are set in `config.yaml` (`fonts: {body: ..., code: ...}`).
+`Viewer/` is a separate universal iOS app (read-only Obsidian vault viewer) on the `ViewerCore` Swift package; see `Viewer/README.md`. Build with `Tools/ipad/build-ipa.sh`; regenerate the Xcode project with `ruby Tools/ipad/make_project.rb`. Themes (`MacDown/Resources/BuiltinThemes`, 19 YAML files) and `Theme/FontCatalog.swift` are shared by the macOS app and the viewer (symlinked into `Viewer/Sources/ViewerCore/Shared`). The `Studio` editor takes its colours from the active theme (`StudioPalette`); a light-only or dark-only theme also sets the window's appearance. MacDown's own code highlighting themes are in `Resources/CodeThemes`. macOS preview, print and export fonts are set in Settings > Rendering, stored in `config.yaml` (`fonts: {body: ..., code: ..., size: ...}`) and turned into CSS by `ThemeService`.
 
 **Never commit `MacDown/Resources/Fonts/Cartograph*`.** It is a commercial font and the repository is public; `.gitignore` excludes it and `Tools/fonts/import-local-fonts.sh` copies it in from the owner's font folder. JetBrains Mono Nerd Font (OFL) is committed with its license.
 

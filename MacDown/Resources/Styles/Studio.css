@@ -1,0 +1,300 @@
+/* Studio: MacDown's default preview style.
+   MacDown overwrites this file on launch. To customise it, duplicate it under
+   another name and pick the copy in Settings > Rendering. */
+
+:root {
+  color-scheme: light dark;
+  --paper: #faf9f5;
+  --ink: #1f1e1b;
+  --ink-soft: #66645d;
+  --ink-faint: #94928a;
+  --line: #e6e3d9;
+  --surface: #f3f1ea;
+  --accent: #a84b2f;
+  --accent-line: rgba(168, 75, 47, 0.35);
+  --code-ink: #8c3b22;
+  --mark: #f6e3a1;
+  --select: #f0dccf;
+
+  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  --sans: -apple-system, system-ui, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Syntax colours */
+  --syn-comment: #59636e;
+  --syn-keyword: #cf222e;
+  --syn-string: #0a3069;
+  --syn-number: #0550ae;
+  --syn-function: #8250df;
+  --syn-type: #953800;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #262624;
+    --ink: #e9e6de;
+    --ink-soft: #ada99f;
+    --ink-faint: #807d74;
+    --line: #3e3d39;
+    --surface: #1f1f1d;
+    --accent: #e08e70;
+    --accent-line: rgba(224, 142, 112, 0.4);
+    --code-ink: #eca58b;
+    --mark: #6b5a1e;
+    --select: #57433a;
+
+    --syn-comment: #8b949e;
+    --syn-keyword: #ff7b72;
+    --syn-string: #a5d6ff;
+    --syn-number: #79c0ff;
+    --syn-function: #d2a8ff;
+    --syn-type: #ffa657;
+  }
+}
+
+html { background: var(--paper); }
+
+body {
+  box-sizing: border-box;
+  max-width: 47rem;
+  margin: 0 auto;
+  padding: 3.25rem 2.5rem 6rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.68;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+}
+
+::selection { background: var(--select); }
+
+body > *:first-child, body > div:first-child > *:first-child { margin-top: 0; }
+body > *:last-child { margin-bottom: 0; }
+
+p, ul, ol, dl, table, blockquote, figure { margin: 0 0 1.05em; }
+
+/* Headings */
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 1.9em 0 0.6em;
+  line-height: 1.25;
+  font-weight: 600;
+  text-wrap: balance;
+}
+h1 { font-size: 1.95em; letter-spacing: -0.018em; line-height: 1.18; margin-top: 1.4em; }
+h2 { font-size: 1.45em; letter-spacing: -0.012em; }
+h3 { font-size: 1.2em; letter-spacing: -0.006em; }
+h4 { font-size: 1.04em; }
+h5, h6 {
+  font-family: var(--sans);
+  font-size: 0.78em;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-soft);
+}
+h6 { color: var(--ink-faint); }
+h1 + h2, h2 + h3, h3 + h4 { margin-top: 0.8em; }
+h1 code, h2 code, h3 code, h4 code { font-size: 0.85em; }
+
+/* Text */
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color 120ms ease-out;
+}
+a:hover { text-decoration-color: currentColor; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+
+strong { font-weight: 650; }
+del { color: var(--ink-soft); }
+mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0.05em 0.2em; }
+sup, sub { line-height: 0; }
+
+hr { height: 1px; margin: 2.4em 0; border: 0; background: var(--line); }
+
+/* Lists */
+
+ul, ol { padding-left: 1.55em; }
+li { margin: 0.28em 0; }
+li > p { margin: 0.5em 0; }
+li > ul, li > ol { margin: 0.28em 0 0; }
+li::marker { color: var(--ink-faint); }
+li.task-list-item, li:has(> input[type="checkbox"]) { list-style: none; }
+li > input[type="checkbox"] { margin: 0 0.5em 0 -1.45em; vertical-align: baseline; }
+
+dt { font-weight: 600; }
+dd { margin: 0 0 0.6em 1.55em; }
+
+/* Quotes */
+
+blockquote {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 0.1em 0 0.1em 1.15em;
+  border-left: 3px solid var(--line);
+  color: var(--ink-soft);
+}
+blockquote > :last-child { margin-bottom: 0; }
+
+/* Code */
+
+code, kbd, samp, tt { font-family: var(--mono); font-size: 0.855em; }
+
+:not(pre) > code {
+  padding: 0.14em 0.38em;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--code-ink);
+}
+
+pre,
+pre[class*="language-"] {
+  margin: 0 0 1.25em;
+  padding: 0.95em 1.15em;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  text-shadow: none;
+  tab-size: 4;
+}
+pre.line-numbers { padding-left: 3.8em; }
+
+pre code,
+pre code[class*="language-"],
+code[class*="language-"] {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--mono);
+  font-size: inherit;
+  line-height: inherit;
+  text-shadow: none;
+  white-space: pre;
+}
+
+/* The header that code-blocks.js puts above a code block. */
+.code-card {
+  margin: 0 0 1.25em;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.code-card > pre,
+.code-card > pre[class*="language-"] {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.code-card > pre[data-information]::before { display: none; }
+/* The header already names the language. */
+div.prism-show-language { display: none; }
+body .line-numbers .line-numbers-rows { border-right-color: var(--line); }
+body .line-numbers .line-numbers-rows > span::before { color: var(--ink-faint); }
+.code-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.3em 0.5em 0.3em 1.15em;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.code-card-header button {
+  font: inherit;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 0.05em 0.6em;
+  cursor: pointer;
+}
+.code-card-header button:hover { border-color: var(--line); background: var(--paper); color: var(--ink); }
+.code-card-header button:active { background: var(--line); }
+.code-card-header button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+kbd {
+  padding: 0.1em 0.45em;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--surface);
+}
+
+.token.comment, .token.prolog, .token.doctype, .token.cdata { color: var(--syn-comment); font-style: italic; }
+.token.keyword, .token.atrule, .token.selector, .token.important { color: var(--syn-keyword); }
+.token.string, .token.attr-value, .token.char, .token.regex, .token.template-string { color: var(--syn-string); }
+.token.number, .token.boolean, .token.constant, .token.symbol, .token.unit { color: var(--syn-number); }
+.token.function, .token.method { color: var(--syn-function); }
+.token.class-name, .token.builtin, .token.namespace, .token.tag { color: var(--syn-type); }
+.token.property, .token.attr-name, .token.variable { color: var(--syn-function); }
+.token.operator, .token.punctuation, .token.entity, .token.url { color: var(--ink-soft); background: none; }
+
+/* Tables: hairlines only, scroll when too wide. */
+
+table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.93em;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+th, td {
+  padding: 0.55em 1.1em 0.55em 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+th:last-child, td:last-child { padding-right: 0; }
+th {
+  font-family: var(--sans);
+  font-size: 0.86em;
+  font-weight: 600;
+  color: var(--ink-soft);
+  border-bottom-color: var(--ink-faint);
+}
+
+/* Media, math, footnotes */
+
+img, video, svg.marks { max-width: 100%; }
+img { height: auto; border-radius: 8px; }
+.katex { font-size: 1.08em; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2em 0; }
+
+.footnotes { margin-top: 3em; font-size: 0.88em; color: var(--ink-soft); }
+
+@media (max-width: 34rem) {
+  body { padding: 2rem 1.35rem 4rem; }
+}
+
+/* Colours for paper. Layout for print is in Extensions/print.css. */
+@media print {
+  :root {
+    color-scheme: light;
+    --paper: #fff; --ink: #1f2328; --ink-soft: #4b5159; --ink-faint: #7a8087;
+    --line: #d8dee4; --surface: #f6f8fa; --accent: #8a3b22; --code-ink: #6d2d19; --mark: #fff1b3;
+  }
+  body { font-size: 11.5pt; }
+}

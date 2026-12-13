@@ -2,25 +2,25 @@ name: Full Black
 appearance: dark
 editor:
   background: "#000000"
-  text: "#ffffff"
-  caret: "#ffffff"
-  selection: "#2a2a2a"
-  line-highlight: "#0d0d0d"
+  text: "#ededed"
+  caret: "#4c9dff"
+  selection: "#123a73"
+  line-highlight: "#0d0d0f"
 tokens:
   heading: { color: "#ffffff", bold: true }
-  emphasis: { color: "#ffffff", italic: true }
+  emphasis: { color: "#ededed", italic: true }
   strong: { color: "#ffffff", bold: true }
-  link: { color: "#5eb0ff" }
-  code: { color: "#7ee787" }
-  quote: { color: "#9a9a9a", italic: true }
-  list: { color: "#c0c0c0" }
+  link: { color: "#4c9dff" }
+  code: { color: "#8ec2ff" }
+  quote: { color: "#9aa0aa", italic: true }
+  list: { color: "#4c9dff" }
   keyword: { color: "#ff7b72" }
   string: { color: "#a5d6ff" }
-  number: { color: "#ffa657" }
-  comment: { color: "#8b8b8b", italic: true }
+  number: { color: "#79c0ff" }
+  comment: { color: "#8b949e", italic: true }
   function: { color: "#d2a8ff" }
   type: { color: "#ffa657" }
 preview:
   background: "#000000"
-  text: "#ffffff"
+  text: "#ededed"
   content-width: 760

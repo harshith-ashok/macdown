@@ -60,7 +60,7 @@ final class FontConfigTests: XCTestCase {
 
     func testNoFontsAndNoThemeMeansNoStylesheet() throws {
         XCTAssertNil(try service("git:\n  enabled: false\n").previewStylesheetURL(isDark: false))
-        XCTAssertNil(try service("fonts:\n  body: System (SF Pro)\n").previewStylesheetURL(isDark: false), "The default font needs no rule")
+        XCTAssertNotNil(try service("fonts:\n  body: System (SF Pro)\n").previewStylesheetURL(isDark: false), "Not every style uses the system font, so choosing it writes a rule")
     }
 
     func testChangingTheFontMakesANewFile() throws {

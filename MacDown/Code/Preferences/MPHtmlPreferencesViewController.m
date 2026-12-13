@@ -9,6 +9,7 @@
 #import "MPHtmlPreferencesViewController.h"
 #import "MPUtilities.h"
 #import "MPPreferences.h"
+#import "MacDown-Swift.h"
 
 
 NS_INLINE NSString *MPPrismDefaultThemeName()
@@ -21,6 +22,9 @@ NS_INLINE NSString *MPPrismDefaultThemeName()
 @property (strong) NSPopUpButton *stylesheetSelect;
 @property (strong) NSSegmentedControl *stylesheetFunctions;
 @property (strong) NSPopUpButton *highlightingThemeSelect;
+@property (strong) NSPopUpButton *bodyFontSelect;
+@property (strong) NSPopUpButton *codeFontSelect;
+@property (strong) NSPopUpButton *fontSizeSelect;
 @end
 
 
@@ -112,6 +116,19 @@ static const CGFloat kIndent = 22.0;
         target:self action:@selector(invokeStylesheetFunction:)];
     self.stylesheetFunctions = functions;
 
+    // Font rows. Stored in config.yaml; used by the preview, print and export.
+    NSPopUpButton * (^fontPopUp)(SEL, CGFloat) = ^(SEL action, CGFloat width) {
+        NSPopUpButton *popUp = [[NSPopUpButton alloc] initWithFrame:NSZeroRect
+                                                          pullsDown:NO];
+        popUp.target = self;
+        popUp.action = action;
+        [popUp.widthAnchor constraintEqualToConstant:width].active = YES;
+        return popUp;
+    };
+    self.bodyFontSelect = fontPopUp(@selector(changeBodyFont:), 240.0);
+    self.codeFontSelect = fontPopUp(@selector(changeCodeFont:), 240.0);
+    self.fontSizeSelect = fontPopUp(@selector(changeFontSize:), 110.0);
+
     // Code block rows.
     NSPopUpButton *theme = [[NSPopUpButton alloc] initWithFrame:NSZeroRect
                                                       pullsDown:NO];
@@ -146,6 +163,12 @@ static const CGFloat kIndent = 22.0;
         [self rowWithViews:@[
             [self labelWithTitle:NSLocalizedString(@"CSS:", @"")], css,
             functions] indent:0.0],
+        [self rowWithViews:@[
+            [self labelWithTitle:NSLocalizedString(@"Font:", @"")],
+            self.bodyFontSelect, self.fontSizeSelect] indent:0.0],
+        [self rowWithViews:@[
+            [self labelWithTitle:NSLocalizedString(@"Code font:", @"")],
+            self.codeFontSelect] indent:0.0],
         [self checkboxWithTitle:NSLocalizedString(
             @"Syntax highlighted code block", @"")
                       valuePath:highlight enabledPath:nil],
@@ -219,6 +242,7 @@ static const CGFloat kIndent = 22.0;
 {
     [self loadStylesheets];
     [self loadHighlightingThemes];
+    [self loadFonts];
 }
 
 
@@ -233,6 +257,24 @@ static const CGFloat kIndent = 22.0;
         self.preferences.htmlStyleName = nil;
     else
         self.preferences.htmlStyleName = title;
+}
+
+- (IBAction)changeBodyFont:(NSPopUpButton *)sender
+{
+    // The first item is "Default".
+    MPFeatureSettings.bodyFont =
+        sender.indexOfSelectedItem ? sender.selectedItem.title : nil;
+}
+
+- (IBAction)changeCodeFont:(NSPopUpButton *)sender
+{
+    MPFeatureSettings.codeFont =
+        sender.indexOfSelectedItem ? sender.selectedItem.title : nil;
+}
+
+- (IBAction)changeFontSize:(NSPopUpButton *)sender
+{
+    MPFeatureSettings.fontSize = sender.selectedTag;
 }
 
 - (IBAction)changeHighlightingTheme:(NSPopUpButton *)sender
@@ -292,14 +334,73 @@ static const CGFloat kIndent = 22.0;
     self.stylesheetSelect.enabled = YES;
 }
 
+/** "Default", the suggested fonts, then every installed family. */
+- (void)fillFontPopUp:(NSPopUpButton *)popUp code:(BOOL)code
+              current:(NSString *)current
+{
+    [popUp removeAllItems];
+    [popUp addItemWithTitle:NSLocalizedString(@"Default", @"Font menu item")];
+    [popUp.menu addItem:[NSMenuItem separatorItem]];
+    NSArray *suggested = [MPFeatureSettings suggestedFontNamesWithCode:code];
+    [popUp addItemsWithTitles:suggested];
+    [popUp.menu addItem:[NSMenuItem separatorItem]];
+    NSFontManager *fonts = NSFontManager.sharedFontManager;
+    for (NSString *family in fonts.availableFontFamilies)
+    {
+        if ([family hasPrefix:@"."] || [suggested containsObject:family])
+            continue;
+        if (code && ![fonts fontNamed:
+                [[fonts availableMembersOfFontFamily:family] firstObject][0]
+                            hasTraits:NSFixedPitchFontMask])
+            continue;
+        [popUp addItemWithTitle:family];
+    }
+    if (!current.length)
+        return;
+    // A name typed by hand into config.yaml may not be in the list.
+    if (![popUp itemWithTitle:current])
+        [popUp addItemWithTitle:current];
+    [popUp selectItemWithTitle:current];
+}
+
+- (void)loadFonts
+{
+    [self fillFontPopUp:self.bodyFontSelect code:NO
+                current:MPFeatureSettings.bodyFont];
+    [self fillFontPopUp:self.codeFontSelect code:YES
+                current:MPFeatureSettings.codeFont];
+
+    [self.fontSizeSelect removeAllItems];
+    [self.fontSizeSelect addItemWithTitle:
+        NSLocalizedString(@"Default", @"Font menu item")];
+    NSMutableArray *sizes =
+        [@[@12, @13, @14, @15, @16, @17, @18, @20, @22, @24] mutableCopy];
+    NSInteger current = MPFeatureSettings.fontSize;
+    if (current && ![sizes containsObject:@(current)])
+    {
+        [sizes addObject:@(current)];
+        [sizes sortUsingSelector:@selector(compare:)];
+    }
+    for (NSNumber *size in sizes)
+    {
+        [self.fontSizeSelect addItemWithTitle:
+            [NSString stringWithFormat:@"%@ pt", size]];
+        self.fontSizeSelect.lastItem.tag = size.integerValue;
+    }
+    [self.fontSizeSelect selectItemWithTag:current];
+}
+
 - (void)loadHighlightingThemes
 {
     self.highlightingThemeSelect.enabled = NO;
     [self.highlightingThemeSelect removeAllItems];
 
     NSBundle *bundle = [NSBundle mainBundle];
-    NSArray *urls = [bundle URLsForResourcesWithExtension:@"css"
-                                             subdirectory:@"Prism/themes"];
+    NSArray *own = [bundle URLsForResourcesWithExtension:@"css"
+                                            subdirectory:@"CodeThemes"];
+    NSArray *urls = [own arrayByAddingObjectsFromArray:
+        [bundle URLsForResourcesWithExtension:@"css"
+                                 subdirectory:@"Prism/themes"]];
     NSMutableArray *titles = [NSMutableArray arrayWithCapacity:urls.count];
     for (NSURL *url in urls)
     {

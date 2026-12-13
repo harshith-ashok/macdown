@@ -61,6 +61,8 @@ sync_dir(project, tests, 'MacDownTests/Swift', 'SwiftTests')
 project.files.dup.each do |ref|
   path = ref.real_path.to_s
   next unless path.start_with?(ROOT) && !path.include?('/Pods/') && !File.exist?(path)
+  # These two are written during the build, so a fresh clone does not have them yet.
+  next if ['Resources/Prism', 'Dependency/version/version.h'].include?(ref.path)
   [app, tests].each do |t|
     t.build_phases.each do |phase|
       next unless phase.respond_to?(:files)
@@ -106,7 +108,8 @@ unless project.files.any? { |f| f.path == 'MacDownTests/MacDownTests-Bridging-He
 end
 
 # -- Folder resources ---------------------------------------------------------
-['MacDown/Resources/BuiltinThemes', 'MacDown/Resources/KaTeX', 'MacDown/Resources/Diagrams', 'MacDown/Resources/Fonts'].each do |folder|
+['MacDown/Resources/BuiltinThemes', 'MacDown/Resources/KaTeX', 'MacDown/Resources/Diagrams', 'MacDown/Resources/Fonts',
+ 'MacDown/Resources/CodeThemes'].each do |folder|
   next if app.resources_build_phase.files_references.any? { |r| r && r.path == folder }
   ref = project.files.find { |f| f.path == folder } || project.main_group.new_reference(folder)
   ref.last_known_file_type = 'folder'

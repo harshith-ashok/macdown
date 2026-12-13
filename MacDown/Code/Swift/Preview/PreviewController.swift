@@ -132,6 +132,32 @@ final class PreviewController: NSObject {
         webView.evaluateJavaScript(script) { result, _ in completion(CSSColor.parse((result as? String) ?? "")) }
     }
 
+    /// Makes the page ready for paper: light colours whatever the window shows, and
+    /// light copies of diagrams that were drawn dark. Call `finishPrinting` afterwards.
+    @objc func prepareForPrinting(_ completion: @escaping () -> Void) {
+        prepareForPrinting(attemptsLeft: 100, completion)
+    }
+
+    private func prepareForPrinting(attemptsLeft: Int, _ completion: @escaping () -> Void) {
+        // A page still loading would be printed half drawn. Wait for it (10 s at most).
+        if (isLoading || webView.isLoading) && attemptsLeft > 0 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+                guard let self = self else { return completion() }
+                self.prepareForPrinting(attemptsLeft: attemptsLeft - 1, completion)
+            }
+            return
+        }
+        webView.appearance = NSAppearance(named: .aqua)
+        let script = PreviewScripts.keepTogether
+            + "if (window.MacDownPrepareForPrint) { await window.MacDownPrepareForPrint(); } return true;"
+        webView.callAsyncJavaScript(script, arguments: [:], in: nil, in: .page) { _ in completion() }
+    }
+
+    @objc func finishPrinting() {
+        webView.appearance = nil
+        webView.evaluateJavaScript(PreviewScripts.releaseKept, completionHandler: nil)
+    }
+
     @objc(printOperationWithPrintInfo:)
     func printOperation(with info: NSPrintInfo) -> NSPrintOperation {
         let operation = webView.printOperation(with: info)
@@ -218,6 +244,37 @@ private final class WeakScriptMessageHandler: NSObject, WKScriptMessageHandler {
 // MARK: - Scripts
 
 enum PreviewScripts {
+    /// Keeps a title on the same page as what it introduces. WebKit ignores
+    /// `break-after: avoid`, so headings (and the short line above a code block or
+    /// table) are boxed with the block that follows, and the box may not be split.
+    static let keepTogether = """
+        var isHeading = function (e) { return /^H[1-6]$/.test(e.tagName); };
+        // Bottom up, so a code block claims its title before a heading does.
+        Array.from(document.body.children).reverse().forEach(function (block) {
+            if (isHeading(block) || block.parentNode !== document.body || block.offsetHeight > 600) { return; }
+            var code = block.matches('table, pre') || !!block.querySelector('pre');
+            var first = block, previous;
+            while ((previous = first.previousElementSibling) &&
+                   (isHeading(previous) || (code && previous.tagName === 'P' && previous.textContent.length < 200))) {
+                first = previous;
+            }
+            if (first === block) { return; }
+            var box = document.createElement('div');
+            box.className = 'macdown-keep';
+            document.body.insertBefore(box, first);
+            while (box.nextSibling !== block) { box.appendChild(box.nextSibling); }
+            box.appendChild(block);
+        });
+
+        """
+
+    /// Undoes `keepTogether` once printing is over.
+    static let releaseKept = """
+        document.querySelectorAll('.macdown-keep').forEach(function (box) {
+            box.replaceWith.apply(box, Array.from(box.childNodes));
+        });
+        """
+
     /// Gives the page the `MathJaxListener` object that `MathJax/init.js` calls when typesetting is done.
     static let bridge = """
     window.MathJaxListener = { invokeCallbackForKey_: function (key) {

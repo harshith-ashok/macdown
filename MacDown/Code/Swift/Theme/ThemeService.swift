@@ -37,7 +37,10 @@ final class ThemeService: NSObject {
         self.configDirectory = configDirectory
         let fontsFolder = Bundle.main.resourceURL?.appendingPathComponent("Fonts")
         self.fontFiles = fontFiles ?? fontsFolder.flatMap { try? FileManager.default.contentsOfDirectory(atPath: $0.path) } ?? []
-        self.fontBaseURL = fontBaseURL ?? fontsFolder.map { PreviewURL.previewURL(for: $0).absoluteString + "/" } ?? ""
+        // `appendingPathComponent("")` leaves exactly one trailing slash.
+        self.fontBaseURL = fontBaseURL ?? fontsFolder.map {
+            PreviewURL.previewURL(for: $0.appendingPathComponent("")).absoluteString
+        } ?? ""
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
         self.cacheDirectory = cacheDirectory
             ?? caches.appendingPathComponent(Bundle.main.bundleIdentifier ?? "MacDown").appendingPathComponent("Themes")
@@ -51,13 +54,30 @@ final class ThemeService: NSObject {
         return previewStylesheetURL(isDark: isDark)
     }
 
+    /// The same for an exported file, which must not load fonts from inside the app:
+    /// it names them, and a reader without them gets the fallback.
+    @objc func exportStylesheetURL() -> URL? {
+        guard let preview = previewStylesheetURL(),
+              let css = try? String(contentsOf: preview, encoding: .utf8) else { return nil }
+        guard css.contains("@font-face") else { return preview }
+        let portable = css.split(separator: "\n").filter { !$0.hasPrefix("@font-face") }.joined(separator: "\n") + "\n"
+        let url = preview.deletingPathExtension().appendingPathExtension("export.css")
+        do {
+            try portable.write(to: url, atomically: true, encoding: .utf8)
+        } catch {
+            return nil
+        }
+        return url
+    }
+
     func previewStylesheetURL(isDark: Bool) -> URL? {
         lock.lock(); defer { lock.unlock() }
         loadIfNeeded()
         // The theme and the fonts both come from config.yaml. Either, both or neither may be set.
         let themeCSS = theme.map { ThemeCSS.css(for: $0.variant(isDark: isDark), isDark: isDark) } ?? ""
         let fontCSS = FontCSS.css(settings: FontCSS.settings(bodyName: config.fonts.body, codeName: config.fonts.code, files: fontFiles),
-                                  files: fontFiles, baseURL: fontBaseURL)
+                                  files: fontFiles, baseURL: fontBaseURL, explicitSystemFonts: true)
+            + Self.readingCSS(config.fonts)
         // "Ligatures" off: code in the preview shows plain characters (`=>` stays two glyphs).
         let ligatureCSS = config.editor.ligatures ? "" : """
 
@@ -83,6 +103,26 @@ final class ThemeService: NSObject {
         }
         lastResult = (key, url)
         return url
+    }
+
+    /// The chosen size, and the chosen font for the parts a style sets in a second font.
+    /// Both are plain rules, so they apply on screen, in print and in exported files.
+    private static func readingCSS(_ fonts: AppConfig.Fonts) -> String {
+        var css = ""
+        if fonts.body?.isEmpty == false {
+            css += "html body h1, html body h2, html body h3, html body h4, html body h5, html body h6, html body th { font-family: inherit; }\n"
+        }
+        if let size = fonts.size {
+            css += "html body { font-size: \(size)px; }\n"
+        }
+        return css
+    }
+
+    /// The theme named in `config.yaml`, or nil if none is set.
+    func currentTheme() -> Theme? {
+        lock.lock(); defer { lock.unlock() }
+        loadIfNeeded()
+        return theme
     }
 
     /// The settings from `config.yaml` (defaults if there is no file or it is broken).

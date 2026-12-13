@@ -1,0 +1,27 @@
+/* Xcode code colours. Follows light and dark mode. */
+html body pre[class*="language-"], html body .code-card { background: #ffffff; color: #1f1f24; border-color: #dcdcdf; text-shadow: none; }
+html body .code-card > pre[class*="language-"] { background: transparent; }
+html body pre code[class*="language-"] { background: none; color: #1f1f24; text-shadow: none; }
+html body .code-card-header, html body .code-card-header button { color: #5d6c79; border-color: #dcdcdf; }
+html body .code-card-header button:hover { background: transparent; color: #1f1f24; }
+html body .token.comment, html body .token.prolog, html body .token.doctype, html body .token.cdata { color: #5d6c79; font-style: italic; }
+html body .token.keyword, html body .token.atrule, html body .token.selector, html body .token.important { color: #ad3da4; }
+html body .token.string, html body .token.attr-value, html body .token.char, html body .token.regex, html body .token.template-string { color: #d12f1b; }
+html body .token.number, html body .token.boolean, html body .token.constant, html body .token.symbol, html body .token.unit { color: #272ad8; }
+html body .token.function, html body .token.method, html body .token.attr-name, html body .token.property { color: #3e8087; }
+html body .token.class-name, html body .token.builtin, html body .token.namespace, html body .token.tag { color: #703daa; }
+html body .token.operator, html body .token.punctuation, html body .token.entity, html body .token.url, html body .token.variable { color: #262626; background: none; }
+@media (prefers-color-scheme: dark) {
+  html body pre[class*="language-"], html body .code-card { background: #1f1f24; color: #ffffff; border-color: #3a3a42; text-shadow: none; }
+  html body .code-card > pre[class*="language-"] { background: transparent; }
+  html body pre code[class*="language-"] { background: none; color: #ffffff; text-shadow: none; }
+  html body .code-card-header, html body .code-card-header button { color: #7f8c98; border-color: #3a3a42; }
+  html body .code-card-header button:hover { background: transparent; color: #ffffff; }
+  html body .token.comment, html body .token.prolog, html body .token.doctype, html body .token.cdata { color: #7f8c98; font-style: italic; }
+  html body .token.keyword, html body .token.atrule, html body .token.selector, html body .token.important { color: #ff7ab2; }
+  html body .token.string, html body .token.attr-value, html body .token.char, html body .token.regex, html body .token.template-string { color: #ff8170; }
+  html body .token.number, html body .token.boolean, html body .token.constant, html body .token.symbol, html body .token.unit { color: #d9c97c; }
+  html body .token.function, html body .token.method, html body .token.attr-name, html body .token.property { color: #78c2b3; }
+  html body .token.class-name, html body .token.builtin, html body .token.namespace, html body .token.tag { color: #dabaff; }
+  html body .token.operator, html body .token.punctuation, html body .token.entity, html body .token.url, html body .token.variable { color: #dfdfe0; background: none; }
+}

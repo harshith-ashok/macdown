@@ -11,7 +11,9 @@ enum PreviewURL {
 
     /// The preview URL for a file URL: same path, other scheme.
     static func previewURL(for file: URL) -> URL {
-        guard var parts = URLComponents(url: file, resolvingAgainstBaseURL: false) else { return file }
+        // Resolve first: `Bundle.main.resourceURL` is relative to the bundle, and its
+        // relative part alone points nowhere.
+        guard var parts = URLComponents(url: file, resolvingAgainstBaseURL: true) else { return file }
         parts.scheme = scheme
         return parts.url ?? file
     }

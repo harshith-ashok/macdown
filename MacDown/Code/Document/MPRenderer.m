@@ -191,6 +191,11 @@ NS_INLINE BOOL MPAreNilableStringsEqual(NSString *s1, NSString *s2)
 
 - (NSArray *)baseStylesheets
 {
+    return [self baseStylesheetsForExport:NO];
+}
+
+- (NSArray *)baseStylesheetsForExport:(BOOL)forExport
+{
     NSMutableArray *stylesheets = [NSMutableArray array];
     NSString *defaultStyleName =
         MPStylePathForName([self.delegate rendererStyleName:self]);
@@ -202,19 +207,36 @@ NS_INLINE BOOL MPAreNilableStringsEqual(NSString *s1, NSString *s2)
 
     // The YAML theme from ~/.config/macdown/config.yaml, if one is set. It
     // comes after the base style, so it can restyle it.
-    NSURL *themeURL = [[MPThemeService shared] previewStylesheetURL];
+    MPThemeService *themes = [MPThemeService shared];
+    NSURL *themeURL = forExport ? [themes exportStylesheetURL]
+                                : [themes previewStylesheetURL];
     if (themeURL)
         [stylesheets addObject:[MPStyleSheet CSSWithURL:themeURL]];
     return stylesheets;
 }
 
+/** Page layout for print and PDF. It has to come after every other style. */
+- (NSArray *)printStylesheets
+{
+    NSURL *url = MPExtensionURL(@"print", @"css");
+    return url ? @[[MPStyleSheet CSSWithURL:url]] : @[];
+}
+
+- (BOOL)usesStudioStyle
+{
+    return [[self.delegate rendererStyleName:self] isEqualToString:@"Studio"];
+}
+
 - (NSArray *)prismStylesheets
 {
     NSString *name = [self.delegate rendererHighlightingThemeName:self];
-    MPAsset *stylesheet =
-        [MPStyleSheet CSSWithURL:MPHighlightingThemeURLForName(name)];
-
-    NSMutableArray *stylesheets = [NSMutableArray arrayWithObject:stylesheet];
+    NSMutableArray *stylesheets = [NSMutableArray array];
+    // Studio has its own code colours; a theme picked by name still applies.
+    if (name.length || ![self usesStudioStyle])
+    {
+        [stylesheets addObject:
+            [MPStyleSheet CSSWithURL:MPHighlightingThemeURLForName(name)]];
+    }
 
     if (self.markdownOptions.lineNumbers)
     {
@@ -354,6 +376,7 @@ NS_INLINE BOOL MPAreNilableStringsEqual(NSString *s1, NSString *s2)
         NSURL *url = MPExtensionURL(@"show-information", @"css");
         [stylesheets addObject:[MPStyleSheet CSSWithURL:url]];
     }
+    [stylesheets addObjectsFromArray:self.printStylesheets];
     return stylesheets;
 }
 
@@ -361,6 +384,9 @@ NS_INLINE BOOL MPAreNilableStringsEqual(NSString *s1, NSString *s2)
 {
     id<MPRendererDelegate> d = self.delegate;
     NSMutableArray *scripts = [NSMutableArray array];
+    NSURL *codeBlocks = MPExtensionURL(@"code-blocks", @"js");
+    if (codeBlocks && [self usesStudioStyle])
+        [scripts addObject:[MPScript javaScriptWithURL:codeBlocks]];
     if (self.markdownOptions.taskList)
     {
         NSURL *url = MPExtensionURL(@"tasklist", @"js");
@@ -491,7 +517,7 @@ NS_INLINE BOOL MPAreNilableStringsEqual(NSString *s1, NSString *s2)
     if (withStyles)
     {
         stylesOption = MPAssetEmbedded;
-        [styles addObjectsFromArray:self.baseStylesheets];
+        [styles addObjectsFromArray:[self baseStylesheetsForExport:YES]];
     }
     if (withHighlighting)
     {
@@ -509,6 +535,9 @@ NS_INLINE BOOL MPAreNilableStringsEqual(NSString *s1, NSString *s2)
         [styles addObjectsFromArray:self.katexExportStylesheets];
         [scripts addObjectsFromArray:self.katexExportScripts];
     }
+
+    if (withStyles)
+        [styles addObjectsFromArray:self.printStylesheets];
 
     NSString *title = [self.dataSource rendererHTMLTitle:self];
     if (!title)
