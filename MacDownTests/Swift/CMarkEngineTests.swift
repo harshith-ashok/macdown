@@ -217,7 +217,7 @@ final class CMarkEngineTests: XCTestCase {
         let o = defaults(); o.hardWrap = true
         XCTAssertTrue(html("a\nb\n", o).contains("a<br />\nb"))
         let s = defaults(); s.smartyPants = true
-        XCTAssertTrue(html("\"quoted\" -- dash...", s).contains("“quoted” – dash…"))
+        XCTAssertTrue(html("\"quoted\" -- dash...", s).contains("“quoted” -- dash…"))
     }
 
     // MARK: MacDown extensions

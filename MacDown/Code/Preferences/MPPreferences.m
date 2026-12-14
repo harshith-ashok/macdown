@@ -108,6 +108,7 @@ static NSString * const kMPDefaultHtmlStyleName = @"Studio";
 @dynamic editorUnorderedListMarkerType;
 
 @dynamic previewZoomRelativeToBaseFontSize;
+@dynamic editorViewScale;
 
 @dynamic htmlTemplateName;
 @dynamic htmlStyleName;

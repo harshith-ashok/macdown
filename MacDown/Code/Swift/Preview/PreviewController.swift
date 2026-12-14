@@ -134,8 +134,19 @@ final class PreviewController: NSObject {
         webView.evaluateJavaScript("window.getSelection().removeAllRanges();", completionHandler: nil)
     }
 
-    @objc func setZoom(_ scale: CGFloat) {
-        if scale > 0, abs(webView.pageZoom - scale) > 0.001 { webView.pageZoom = scale }
+    /// The zoom that matches the editor's font, which paper keeps, and the View menu's scale.
+    private var fontZoom: CGFloat = 1
+    private var viewScale: CGFloat = 1
+
+    @objc(setZoom:viewScale:)
+    func setZoom(_ fontZoom: CGFloat, viewScale: CGFloat = 1) {
+        guard fontZoom > 0, viewScale > 0 else { return }
+        (self.fontZoom, self.viewScale) = (fontZoom, viewScale)
+        applyZoom(fontZoom * viewScale)
+    }
+
+    private func applyZoom(_ zoom: CGFloat) {
+        if abs(webView.pageZoom - zoom) > 0.001 { webView.pageZoom = zoom }
     }
 
     @objc func fetchTextCount(_ completion: @escaping (Int, Int, Int) -> Void) {
@@ -169,6 +180,7 @@ final class PreviewController: NSObject {
             return
         }
         webView.appearance = NSAppearance(named: .aqua)
+        applyZoom(fontZoom)   // Zooming the window must not change the pages.
         let script = PreviewScripts.keepTogether
             + "if (window.MacDownPrepareForPrint) { await window.MacDownPrepareForPrint(); } return true;"
         webView.callAsyncJavaScript(script, arguments: [:], in: nil, in: .page) { _ in completion() }
@@ -176,6 +188,7 @@ final class PreviewController: NSObject {
 
     @objc func finishPrinting() {
         applyAppearance()
+        applyZoom(fontZoom * viewScale)
         webView.evaluateJavaScript(PreviewScripts.releaseKept, completionHandler: nil)
     }
 

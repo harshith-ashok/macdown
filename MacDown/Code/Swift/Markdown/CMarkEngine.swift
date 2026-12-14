@@ -50,11 +50,12 @@ final class CMarkEngine: NSObject, MPMarkdownEngine {
         }
 
         // 2. Extension syntax.
-        let extensions = MarkdownExtensions(
+        var extensions = MarkdownExtensions(
             math: options.math, mathInlineDollar: options.mathInlineDollar,
             highlight: options.highlight, superscript: options.superscript,
             underline: options.underline, quote: options.quote,
             noIntraWordEmphasis: !options.intraEmphasis, footnotes: options.footnotes)
+        extensions.literalDashes = options.smartyPants
         let masked = MarkdownExtensionMasker.mask(body, extensions: extensions)
 
         // 3. Parse.

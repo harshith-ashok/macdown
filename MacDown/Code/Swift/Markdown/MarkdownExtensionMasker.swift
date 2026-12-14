@@ -13,9 +13,11 @@ struct MarkdownExtensions: Equatable {
     var noIntraWordEmphasis = false
     /// Footnotes are on: work around a cmark quirk with an escaped `[\^`.
     var footnotes = false
+    /// Keep runs of hyphens as typed (SmartyPants would turn them into dashes).
+    var literalDashes = false
 
     var isEmpty: Bool {
-        !(math || highlight || superscript || underline || quote || noIntraWordEmphasis || footnotes)
+        !(math || highlight || superscript || underline || quote || noIntraWordEmphasis || footnotes || literalDashes)
     }
 }
 
@@ -25,7 +27,7 @@ struct MarkdownExtensions: Equatable {
 /// Why masking: the spans must not be touched by the Markdown parser (for
 /// example `$a_b$` must not become emphasis), and they must never be found
 /// inside code. Placeholders are single private-use characters (U+E000 to
-/// U+E011) that pass through every Markdown construct as plain text.
+/// U+E013) that pass through every Markdown construct as plain text.
 struct MaskedMarkdown {
     let text: String
     fileprivate let math: [String]
@@ -76,6 +78,7 @@ enum MaskToken {
     static let uOpen = 4, uClose = 5, qOpen = 6, qClose = 7
     static let mathStart = 0x10, mathEnd = 0x11
     static let caret = 0x12
+    static let hyphen = 0x13
 
     static func bytes(_ code: Int) -> [UInt8] { [0xEE, 0x80, UInt8(0x80 + code)] }
 
@@ -90,6 +93,7 @@ enum MaskToken {
         case qOpen: return "<q>"
         case qClose: return "</q>"
         case caret: return "^"
+        case hyphen: return "-"
         default: return nil
         }
     }
@@ -111,7 +115,7 @@ enum MarkdownExtensionMasker {
     private static func containsPlaceholder(_ input: [UInt8]) -> Bool {
         var i = 0
         while i + 2 < input.count {
-            if input[i] == 0xEE, input[i + 1] == 0x80, input[i + 2] >= 0x80, input[i + 2] <= 0x92 { return true }
+            if input[i] == 0xEE, input[i + 1] == 0x80, input[i + 2] >= 0x80, input[i + 2] <= 0x93 { return true }
             i += 1
         }
         return false
@@ -385,6 +389,16 @@ private struct Scanner {
                 i += 1
                 continue
 
+            case 0x2D where ext.literalDashes: // '--', '---'
+                let runStart = i
+                while i < end, input[i] == 0x2D { i += 1 }
+                if i - runStart > 1, !isStructuralLine(runStart), !isInsideAddress(runStart) {
+                    for k in runStart..<i {
+                        replacements.append(Replacement(start: k, length: 1, bytes: MaskToken.bytes(MaskToken.hyphen)))
+                    }
+                }
+                continue
+
             case 0x3D where ext.highlight: // '=='
                 if i + 1 < end, input[i + 1] == 0x3D, !(i + 2 < end && input[i + 2] == 0x3D),
                    !(i > start && input[i - 1] == 0x3D) {
@@ -491,6 +505,26 @@ private struct Scanner {
             cursor = r.start + r.length
         }
         output.append(contentsOf: input[cursor..<end])
+    }
+
+    /// A rule, heading underline or table divider: its hyphens are syntax.
+    private func isStructuralLine(_ i: Int) -> Bool {
+        let syntax: Set<UInt8> = [0x2D, 0x7C, 0x3A, 0x3E, 0x20, 0x09, 0x0D]
+        var k = i
+        while k > 0, input[k - 1] != Scanner.newline { k -= 1 }
+        while k < input.count, input[k] != Scanner.newline {
+            if !syntax.contains(input[k]) { return false }
+            k += 1
+        }
+        return true
+    }
+
+    /// A bare web address: a placeholder there would be percent encoded in the link.
+    private func isInsideAddress(_ i: Int) -> Bool {
+        var first = i
+        while first > 0, !isSpace(input[first - 1]) { first -= 1 }
+        let head = String(decoding: input[first..<i], as: UTF8.self)
+        return head.contains("://") || head.hasPrefix("www.")
     }
 
     /// Records an opener or closes the matching one, using flanking rules like

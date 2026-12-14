@@ -9,6 +9,7 @@
 #import "NSTextView+Autocomplete.h"
 #import "NSString+Lookup.h"
 #import "MPUtilities.h"
+#import "MacDown-Swift.h"
 
 
 static const unichar kMPLeftSingleQuotation  = L'\u2018';
@@ -145,6 +146,29 @@ static NSString * const kMPBlockquoteLinePattern = @"^((?:\\> ?)+).*$";
     if (location > 0 && location <= contentLength)
         p = [content characterAtIndex:location - 1];
 
+    // "<!" starts a comment, so the ">" that was paired with "<" goes.
+    if (c == L'!' && p == L'<' && n == L'>')
+    {
+        [self insertText:string replacementRange:NSMakeRange(location, 1)];
+        return YES;
+    }
+
+    // Backticks pair too, but three in a row must stay a plain code fence.
+    if (c == L'`' && !hasMarkedText)
+    {
+        if (n == L'`')
+        {
+            self.selectedRange = NSMakeRange(location + 1, 0);
+            return YES;
+        }
+        if (p == L'`' || ![boundaryCharacters characterIsMember:p]
+            || ![boundaryCharacters characterIsMember:n])
+            return NO;
+        [self insertText:@"``" replacementRange:NSMakeRange(location, 0)];
+        self.selectedRange = NSMakeRange(location + 1, 0);
+        return YES;
+    }
+
     for (const unichar *cs = kMPMatchingCharactersMap[0]; *cs != 0; cs += 2)
     {
         // Ignore IM input of ASCII charaters.
@@ -241,6 +265,14 @@ static NSString * const kMPBlockquoteLinePattern = @"^((?:\\> ?)+).*$";
 
     unichar f = [string characterAtIndex:location - 1];
     unichar b = [string characterAtIndex:location];
+
+    if (f == L'`' && b == L'`')
+    {
+        NSRange range = NSMakeRange(location - 1, 2);
+        [self shouldChangeTextInRange:range replacementString:@""];
+        [self replaceCharactersInRange:range withString:@""];
+        return YES;
+    }
 
     for (const unichar *cs = kMPMatchingCharactersMap[0]; *cs != 0; cs += 2)
     {
@@ -500,6 +532,21 @@ static NSString * const kMPBlockquoteLinePattern = @"^((?:\\> ?)+).*$";
     NSString *text = [NSString stringWithFormat:@"![%@](%@)", content, path];
     [self insertText:text replacementRange:NSMakeRange(0, contentLength)];
     self.selectedRange = NSMakeRange(2, contentLength);
+    return YES;
+}
+
+- (BOOL)completeBlock
+{
+    NSRange selected = self.selectedRange;
+    if (selected.length)
+        return NO;
+    MPBlockCloser *closer = [MPBlockCloser closerForText:self.string
+                                               location:selected.location];
+    if (!closer)
+        return NO;
+    [self insertText:closer.insertion replacementRange:selected];
+    self.selectedRange =
+        NSMakeRange(selected.location + closer.caretOffset, 0);
     return YES;
 }
 
