@@ -13,6 +13,7 @@
 		05C6723FD3323A6BC1F46104 /* GitRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 924063CF9B2A0095A0902957 /* GitRepository.swift */; };
 		067C801E4BE988B7385730E9 /* AppConfigStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5998E07DEF5D3A088492B330 /* AppConfigStoreTests.swift */; };
 		06B186E97D02DA48F0CEB05C /* DiagramPreviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D57FA46167F7FBB27FB11D1 /* DiagramPreviewTests.swift */; };
+		08839BB069585C715DE8E285 /* VimControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D697E0192B7FF02FEB72BEE7 /* VimControllerTests.swift */; };
 		09F169789CFA68A3F1BCA978 /* DocumentPreviewIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3592786ED8C977E92667A47 /* DocumentPreviewIntegrationTests.swift */; };
 		0A04B0E0F11C548BAA171927 /* MPPreferences+Markdown.m in Sources */ = {isa = PBXBuildFile; fileRef = B570A3FC3D7E832EF94EF478 /* MPPreferences+Markdown.m */; };
 		0A45EBEEAC1E8F5F585FBDA2 /* ViewScale.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58B10FD333A773AB6BA86538 /* ViewScale.swift */; };
@@ -21,6 +22,7 @@
 		14B1ABA252C424626AC1A88D /* DocumentOutline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0089EC6F7B95EE24F102C56D /* DocumentOutline.swift */; };
 		1511FFFC90D7BB2FC513E695 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 154050C692599A904857769F /* AppConfig.swift */; };
 		16A79F627636A4B5F606FE2A /* ThemeSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 211FB77E6C65DE1D6A032ED3 /* ThemeSyncTests.swift */; };
+		17B9175C4F94DD4150564218 /* VimController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3393676934320D49D4F6C863 /* VimController.swift */; };
 		19926333C9F8368238BA4D15 /* ThemeCSS.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A041DC3E6E235CC76C7E0D /* ThemeCSS.swift */; };
 		1F002A23195B3DAE008B8D93 /* MPRenderer.m in Sources */ = {isa = PBXBuildFile; fileRef = 1F002A22195B3DAE008B8D93 /* MPRenderer.m */; };
 		1F0D9D65194AC7CF008E1856 /* NSString+Lookup.m in Sources */ = {isa = PBXBuildFile; fileRef = 1F0D9D5F194AC7CF008E1856 /* NSString+Lookup.m */; };
@@ -127,6 +129,7 @@
 		7B1775C6D3EB87677860856B /* MPGeneralPreferencesLayoutTests.m in Sources */ = {isa = PBXBuildFile; fileRef = BB43D3576B294457C566C72F /* MPGeneralPreferencesLayoutTests.m */; };
 		84110CD34B80356B90289088 /* ThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E96175BA12C141E294AD762 /* ThemeManager.swift */; };
 		852D523C1E260A6400BA7162 /* MPTerminalPreferencesViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 852D523A1E260A6400BA7162 /* MPTerminalPreferencesViewController.m */; };
+		8583278D334D0B78CEAFFA46 /* PreviewUpdateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5DD0AB503AAD0FBCEC1408 /* PreviewUpdateTests.swift */; };
 		85E24E5C1E5019C00056E696 /* MPToolbarController.m in Sources */ = {isa = PBXBuildFile; fileRef = 85E24E5B1E5019C00056E696 /* MPToolbarController.m */; };
 		905EF1A9196164CA00FC3CE9 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 905EF1A8196164CA00FC3CE9 /* Foundation.framework */; };
 		905EF1B7196164F300FC3CE9 /* macdown in Copy Command Line Utility */ = {isa = PBXBuildFile; fileRef = 905EF1A7196164CA00FC3CE9 /* macdown */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
@@ -143,11 +146,13 @@
 		B2D85229684D279ABE42FFB3 /* CodeThemes in Resources */ = {isa = PBXBuildFile; fileRef = 713D8F49BC67211C21BF23D6 /* CodeThemes */; };
 		B5C5C1666A506FEA86435D25 /* libPods-macdown-cmd.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 263367245B2D78A42C2F19D7 /* libPods-macdown-cmd.a */; };
 		BA49D551D54D1849FF49105B /* MultiSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDA5A8F949D161B2B90ED44E /* MultiSelection.swift */; };
+		BC1981B533A0852FAE134762 /* VimEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABB3EC1B863A7DDA771BCFD9 /* VimEngineTests.swift */; };
 		BD76F50B9C468A4914BCF6C7 /* PreviewURL.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46CD7415089A8C0BB971D519 /* PreviewURL.swift */; };
 		C3FAEB61C1CCD0D790985430 /* PreviewSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF26C070B56A9EE12AE18CC6 /* PreviewSupport.swift */; };
 		C5AC805C84D58A94D7A64A2A /* cmark-gfm in Frameworks */ = {isa = PBXBuildFile; productRef = 5F73D350DF82DA8CDAF6E23E /* cmark-gfm */; };
 		CA17C5EBA695E065AAC07AEF /* Diagrams in Resources */ = {isa = PBXBuildFile; fileRef = D12E31E08EB0017E026177A9 /* Diagrams */; };
 		D465E6978E07BFF9EC260338 /* DirectoryWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33E168F75B211C6F1FD26E69 /* DirectoryWatcher.swift */; };
+		D59E355D61E84CA8E9D22104 /* VimEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36B43CCDFD217BA194ECA3D1 /* VimEngine.swift */; };
 		D6F2416B8ABAF76120303FAF /* PreviewSchemeHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCB77FB58647EE9FC9C4163B /* PreviewSchemeHandler.swift */; };
 		E78D67C51C181325BCA4999C /* StudioLookTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A00153502FC561FCC049AFC /* StudioLookTests.swift */; };
 		EBE280912D1830B6808EB430 /* SidebarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D253E1A130020F2A6AC2F945 /* SidebarController.swift */; };
@@ -560,8 +565,10 @@
 		2BADFBE2CB4E39ACB41EB20F /* MPFeaturesPreferencesViewController.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = MPFeaturesPreferencesViewController.h; sourceTree = "<group>"; };
 		2E96175BA12C141E294AD762 /* ThemeManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ThemeManager.swift; sourceTree = "<group>"; };
 		3028039D1FD84EAB0055B0DA /* contribute.md */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = net.daringfireball.markdown; name = contribute.md; path = Resources/contribute.md; sourceTree = "<group>"; };
+		3393676934320D49D4F6C863 /* VimController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VimController.swift; sourceTree = "<group>"; };
 		33E168F75B211C6F1FD26E69 /* DirectoryWatcher.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DirectoryWatcher.swift; sourceTree = "<group>"; };
 		343137F5EB3D0BC8A6019D7E /* MarkdownPerformanceTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MarkdownPerformanceTests.swift; sourceTree = "<group>"; };
+		36B43CCDFD217BA194ECA3D1 /* VimEngine.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VimEngine.swift; sourceTree = "<group>"; };
 		38033273DA961F870F5CFA96 /* RendererThemeIntegrationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RendererThemeIntegrationTests.swift; sourceTree = "<group>"; };
 		39EFCAE04F60154F0C8C5469 /* Pods-MacDown.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MacDown.release.xcconfig"; path = "Pods/Target Support Files/Pods-MacDown/Pods-MacDown.release.xcconfig"; sourceTree = "<group>"; };
 		3C949FDE45493AE77DAD9BF4 /* libPods-MacDownTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-MacDownTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -603,6 +610,7 @@
 		A21731D80F883C955BE96B61 /* Snapshots */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = Snapshots; path = MacDownTests/Snapshots; sourceTree = "<group>"; };
 		A76F40CDE52CE7F4970A0A33 /* BuiltinThemes */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = BuiltinThemes; path = MacDown/Resources/BuiltinThemes; sourceTree = "<group>"; };
 		AB9E7D1A61A32ED8857FC26D /* WorkspaceTree.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkspaceTree.swift; sourceTree = "<group>"; };
+		ABB3EC1B863A7DDA771BCFD9 /* VimEngineTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VimEngineTests.swift; sourceTree = "<group>"; };
 		AF444E5BC750D5724DEAFA71 /* KaTeX */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = KaTeX; path = MacDown/Resources/KaTeX; sourceTree = "<group>"; };
 		B3592786ED8C977E92667A47 /* DocumentPreviewIntegrationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DocumentPreviewIntegrationTests.swift; sourceTree = "<group>"; };
 		B570A3FC3D7E832EF94EF478 /* MPPreferences+Markdown.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = "MPPreferences+Markdown.m"; sourceTree = "<group>"; };
@@ -622,6 +630,8 @@
 		D28BFF5163D678567C212B2D /* WorkspaceTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkspaceTests.swift; sourceTree = "<group>"; };
 		D28FC959B4639D3B2BD54413 /* FontConfigTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FontConfigTests.swift; sourceTree = "<group>"; };
 		D5EDC9CCF18884EE8A171646 /* EditingAidTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EditingAidTests.swift; sourceTree = "<group>"; };
+		D697E0192B7FF02FEB72BEE7 /* VimControllerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VimControllerTests.swift; sourceTree = "<group>"; };
+		DE5DD0AB503AAD0FBCEC1408 /* PreviewUpdateTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PreviewUpdateTests.swift; sourceTree = "<group>"; };
 		E6A0E6030B9B5EC33E3F4051 /* LinterTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LinterTests.swift; sourceTree = "<group>"; };
 		E70ECDD4241C933C00537A46 /* ru-RU */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ru-RU"; path = "Localization/ru-RU.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		E70ECDD5241C933C00537A46 /* ru-RU */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ru-RU"; path = "Localization/ru-RU.lproj/MainMenu.strings"; sourceTree = "<group>"; };
@@ -697,6 +707,16 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		003F91302E744A4C25605A22 /* Vim */ = {
+			isa = PBXGroup;
+			children = (
+				36B43CCDFD217BA194ECA3D1 /* VimEngine.swift */,
+				3393676934320D49D4F6C863 /* VimController.swift */,
+			);
+			name = Vim;
+			path = Vim;
+			sourceTree = "<group>";
+		};
 		02DFC698CF6B42CB7956C321 /* Preview */ = {
 			isa = PBXGroup;
 			children = (
@@ -1065,6 +1085,7 @@
 				B8B8DFD0EE8106BD45B86CC7 /* MarkdownStyler.swift */,
 				FDDCA4E0D61E5B752C600C71 /* BlockCloser.swift */,
 				58B10FD333A773AB6BA86538 /* ViewScale.swift */,
+				003F91302E744A4C25605A22 /* Vim */,
 			);
 			name = Editor;
 			path = Editor;
@@ -1096,6 +1117,9 @@
 				2A8B91AF472466EA0E108BC3 /* PrintLayoutTests.swift */,
 				211FB77E6C65DE1D6A032ED3 /* ThemeSyncTests.swift */,
 				D5EDC9CCF18884EE8A171646 /* EditingAidTests.swift */,
+				DE5DD0AB503AAD0FBCEC1408 /* PreviewUpdateTests.swift */,
+				ABB3EC1B863A7DDA771BCFD9 /* VimEngineTests.swift */,
+				D697E0192B7FF02FEB72BEE7 /* VimControllerTests.swift */,
 			);
 			name = SwiftTests;
 			path = MacDownTests/Swift;
@@ -1600,6 +1624,8 @@
 				F288A87D9AE488706927073A /* MarkdownStyler.swift in Sources */,
 				F0C33BAEBC1906709F4194E3 /* BlockCloser.swift in Sources */,
 				0A45EBEEAC1E8F5F585FBDA2 /* ViewScale.swift in Sources */,
+				D59E355D61E84CA8E9D22104 /* VimEngine.swift in Sources */,
+				17B9175C4F94DD4150564218 /* VimController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1637,6 +1663,9 @@
 				692E0B5319DEF71BEB72D17F /* PrintLayoutTests.swift in Sources */,
 				16A79F627636A4B5F606FE2A /* ThemeSyncTests.swift in Sources */,
 				664CABB050867E6F6C207FB2 /* EditingAidTests.swift in Sources */,
+				8583278D334D0B78CEAFFA46 /* PreviewUpdateTests.swift in Sources */,
+				BC1981B533A0852FAE134762 /* VimEngineTests.swift in Sources */,
+				08839BB069585C715DE8E285 /* VimControllerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

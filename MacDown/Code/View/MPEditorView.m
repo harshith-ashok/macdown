@@ -7,6 +7,7 @@
 //
 
 #import "MPEditorView.h"
+#import "MacDown-Swift.h"
 
 
 NS_INLINE BOOL MPAreRectsEqual(NSRect r1, NSRect r2)
@@ -164,6 +165,12 @@ NS_INLINE BOOL MPAreRectsEqual(NSRect r1, NSRect r2)
 
 
 #pragma mark - Overrides
+
+- (void)keyDown:(NSEvent *)event
+{
+    if (![self.vim handle:event])
+        [super keyDown:event];
+}
 
 /** Overriden to perform extra operation on text change.
  *

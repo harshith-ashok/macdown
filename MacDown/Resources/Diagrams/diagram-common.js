@@ -89,6 +89,9 @@
     var box = document.createElement('div');
     box.className = 'macdown-diagram macdown-diagram-' + kind;
     box.appendChild(node);
+    // The block may have been edited away while this was drawn.
+    if (!block.holder.parentNode) { return box; }
+    if (window.MacDownReplaced) { window.MacDownReplaced(block.holder, box); }
     block.holder.parentNode.replaceChild(box, block.holder);
     return box;
   }
@@ -125,6 +128,7 @@
 
   // Keep the source visible and say what is wrong under it.
   function showError(block, message) {
+    if (!block.holder.parentNode) { return; }
     var note = document.createElement('div');
     note.className = 'macdown-diagram-error';
     note.textContent = message;
@@ -155,7 +159,12 @@
     return promise;
   }
 
+  var loaders = [];
+  // Run again for blocks added while you type.
+  window.MacDownDrawDiagrams = function () { loaders.forEach(function (fn) { fn(); }); };
+
   function ready(fn) {
+    loaders.push(fn);
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', fn); } else { fn(); }
   }
 

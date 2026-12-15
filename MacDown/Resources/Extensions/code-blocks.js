@@ -51,6 +51,8 @@
     });
   }
 
+  window.MacDownDecorate = decorate;   // For blocks added while you type.
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', decorate);
   } else {

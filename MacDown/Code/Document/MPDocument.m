@@ -345,6 +345,7 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
         self.editorStatus = [[MPEditorStatusController alloc]
             initWithTextView:self.editor document:self];
         [self.editorStatus configDidChange];
+        [self applyVimMode];
     }];
 }
 
@@ -627,6 +628,10 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
 {
     // Ignore if this originates from an IM marked text commit event.
     if (NSIntersectionRange(textView.markedRange, range).length)
+        return YES;
+
+    // A Vim command changes exactly what it says.
+    if (self.editor.vim.isEditing)
         return YES;
 
     if (self.preferences.editorCompleteMatchingCharacters)
@@ -945,6 +950,21 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
     [self render:nil];
     [self setupEditor:@"editorBaseFontInfo"];
     [self.editorStatus configDidChange];
+    [self applyVimMode];
+}
+
+- (void)applyVimMode
+{
+    BOOL wanted = MPFeatureSettings.vimMode;
+    if (wanted && !self.editor.vim)
+    {
+        self.editor.vim = [[MPVimController alloc] initWithTextView:self.editor];
+    }
+    else if (!wanted && self.editor.vim)
+    {
+        [self.editor.vim detach];
+        self.editor.vim = nil;
+    }
 }
 
 - (void)editorTextDidChange:(NSNotification *)notification

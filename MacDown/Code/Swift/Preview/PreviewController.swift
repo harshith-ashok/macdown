@@ -95,11 +95,46 @@ final class PreviewController: NSObject {
     // MARK: Loading
 
     @objc func loadHTML(_ html: String, baseURL: URL?) {
-        if settingsSource() != appliedSettings { installScripts() }
+        let settingsChanged = settingsSource() != appliedSettings
+        if settingsChanged { installScripts() }
         applyAppearance()
+        let previous = lastLoad
+        let wasLoading = isLoading
         isLoading = true
         lastLoad = (html, baseURL)
-        webView.loadHTMLString(PreviewURL.rewrite(html: html), baseURL: baseURL.map(PreviewURL.baseURL(for:)))
+        let rewritten = PreviewURL.rewrite(html: html)
+        let page = PreviewPage(rewritten)
+        defer { shown = page }
+        // Only the text changed: swap the changed blocks, so nothing else is drawn
+        // again. Reloading the page would flash its fonts and colours on every key.
+        if let page = page, let shown = shown, !settingsChanged, !wasLoading,
+           previous?.base == baseURL, page.canReplace(shown) {
+            update(page, or: rewritten, baseURL: baseURL)
+            return
+        }
+        load(rewritten, baseURL: baseURL)
+    }
+
+    /// The page on screen, or nil if the next load has to be complete.
+    private var shown: PreviewPage?
+
+    private func load(_ rewritten: String, baseURL: URL?) {
+        let marked = rewritten.replacingOccurrences(of: PreviewPage.marker, with: "<script>\(PreviewScripts.mark)</script>")
+        webView.loadHTMLString(marked, baseURL: baseURL.map(PreviewURL.baseURL(for:)))
+    }
+
+    private func update(_ page: PreviewPage, or rewritten: String, baseURL: URL?) {
+        webView.callAsyncJavaScript(PreviewScripts.update, arguments: ["body": page.body, "title": page.title],
+                                    in: nil, in: .page) { [weak self] result in
+            guard let self = self else { return }
+            if case .success(let done) = result, done as? Bool == true {
+                self.finishLoading()
+                // Math is set already; the document waits for this signal.
+                self.delegate?.previewMathJaxDidFinish(self)
+            } else {
+                self.load(rewritten, baseURL: baseURL)
+            }
+        }
     }
 
     // MARK: Appearance
@@ -230,6 +265,7 @@ extension PreviewController: WKNavigationDelegate {
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         guard let last = lastLoad, crashReloads < 3 else { return }
         crashReloads += 1
+        shown = nil
         loadHTML(last.html, baseURL: last.base)
     }
 }
@@ -277,7 +313,114 @@ private final class WeakScriptMessageHandler: NSObject, WKScriptMessageHandler {
 
 // MARK: - Scripts
 
+/// A rendered page, split so that a changed body can be swapped in.
+struct PreviewPage {
+    static let marker = "<!--macdown-scripts-->"
+    /// Everything but the body's content and the title: styles and scripts.
+    let frame: String
+    let body: String
+    let title: String
+
+    init?(_ html: String) {
+        guard let open = html.range(of: "<body>"),
+              let close = html.range(of: Self.marker, options: .backwards),
+              open.upperBound <= close.lowerBound else { return nil }
+        var head = String(html[..<open.lowerBound])
+        var title = ""
+        if let start = head.range(of: "<title>"), let end = head.range(of: "</title>"), start.upperBound <= end.lowerBound {
+            title = String(head[start.upperBound..<end.lowerBound])
+            head.removeSubrange(start.lowerBound..<end.upperBound)
+        }
+        frame = head + html[close.upperBound...]
+        body = String(html[open.upperBound..<close.lowerBound])
+        self.title = title
+    }
+
+    /// Same styles and scripts, and no script in the text (inserted ones do not run).
+    func canReplace(_ other: PreviewPage) -> Bool {
+        frame == other.frame && body.range(of: "<script", options: .caseInsensitive) == nil
+            && other.body.range(of: "<script", options: .caseInsensitive) == nil
+    }
+}
+
 enum PreviewScripts {
+    /// Remembers each block as it came from the renderer, before any script changes it.
+    static let mark = """
+    (function () {
+      window.MacDownBlocks = [];
+      Array.prototype.forEach.call(document.body.childNodes, function (n) {
+        if (n.nodeName === 'SCRIPT' || !(n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim()))) { return; }
+        n.macdownSource = n.nodeType === 1 ? n.outerHTML : n.textContent;
+        window.MacDownBlocks.push(n);
+      });
+      window.MacDownReplaced = function (old, node) {
+        if (old.macdownSource !== undefined) { node.macdownSource = old.macdownSource; window.MacDownBlocks.push(node); }
+      };
+    })();
+    """
+
+    /// Makes the body match `body`. Blocks that did not change are not touched, and
+    /// the new ones are highlighted and typeset before the next paint.
+    static let update = """
+    if (!window.MacDownBlocks) { return false; }
+    var body_ = document.body;
+    function key(n) { return n.nodeType === 1 ? n.outerHTML : n.textContent; }
+    // A script may have wrapped a block; the wrapper stands for it now.
+    function top(n) { while (n && n.parentNode !== body_) { n = n.parentNode; } return n; }
+    body_.querySelectorAll('.macdown-diagram-error, .macdown-print-only').forEach(function (n) { n.remove(); });
+    var live = new Map();
+    window.MacDownBlocks.forEach(function (n) {
+      var outer = n.isConnected ? top(n) : null;
+      if (!outer) { return; }
+      var list = live.get(n.macdownSource) || [];
+      if (list.indexOf(outer) < 0) { list.push(outer); }
+      live.set(n.macdownSource, list);
+    });
+    var template = document.createElement('template');
+    template.innerHTML = body;
+    var fresh = [], blocks = [];
+    var wanted = Array.prototype.filter.call(template.content.childNodes, function (n) {
+      return n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim());
+    }).map(function (n) {
+      var source = key(n), list = live.get(source);
+      var node = list && list.shift();
+      if (!node) {
+        node = document.importNode(n, true);
+        fresh.push(node);
+      }
+      node.macdownSource = source;
+      blocks.push(node);
+      return node;
+    });
+    live.forEach(function (list) { list.forEach(function (n) { n.remove(); }); });
+    window.MacDownBlocks = blocks;
+    function following(n) {
+      var s = n.nextSibling;
+      while (s && s.nodeType === 3 && !s.textContent.trim()) { s = s.nextSibling; }
+      return s;
+    }
+    var next = body_.querySelector(':scope > script');
+    for (var i = wanted.length - 1; i >= 0; i--) {
+      var node = wanted[i];
+      if (node.parentNode !== body_ || following(node) !== next) { body_.insertBefore(node, next); }
+      next = node;
+    }
+    var elements = fresh.filter(function (n) { return n.nodeType === 1; });
+    var code = [];
+    elements.forEach(function (n) {
+      n.querySelectorAll('.task-list-item input').forEach(function (box) { box.disabled = true; });
+      if (n.matches('pre')) { code.push.apply(code, n.querySelectorAll(':scope > code[class*="language-"]')); }
+      code.push.apply(code, n.querySelectorAll('pre > code[class*="language-"]'));
+    });
+    if (window.MacDownDecorate) { window.MacDownDecorate(); }
+    if (window.Prism) { code.forEach(function (c) { window.Prism.highlightElement(c); }); }
+    if (window.MacDownMath) { window.MacDownMath(elements); }
+    if (window.MacDownDrawDiagrams) { window.MacDownDrawDiagrams(); }
+    document.title = title;
+    window.dispatchEvent(new Event('resize'));
+    return true;
+    """
+
     /// Keeps a title on the same page as what it introduces. WebKit ignores
     /// `break-after: avoid`, so headings (and the short line above a code block or
     /// table) are boxed with the block that follows, and the box may not be split.

@@ -16,6 +16,7 @@
 @property (strong) NSButton *openInTabs;
 @property (strong) NSButton *ligatures;
 @property (strong) NSButton *lint;
+@property (strong) NSButton *vim;
 @property (strong) NSButton *git;
 @property (strong) NSButton *vegaRemote;
 @end
@@ -140,6 +141,12 @@
                                @"and to code in the preview.", @"")
         action:@selector(toggleLigatures:) stack:stack];
 
+    self.vim = [self checkboxWithTitle:
+        NSLocalizedString(@"Vim mode", @"")
+        note:NSLocalizedString(@"Normal, insert and visual modes in the "
+                               @"editor. :w saves, :q closes, / searches.", @"")
+        action:@selector(toggleVim:) stack:stack];
+
     self.lint = [self checkboxWithTitle:
         NSLocalizedString(@"Check Markdown while typing (lint)", @"")
         note:NSLocalizedString(@"Underlines heading jumps, duplicate headings, "
@@ -186,6 +193,8 @@
     self.openInTabs.state = MPFeatureSettings.openInTabs
         ? NSControlStateValueOn : NSControlStateValueOff;
     self.ligatures.state = MPFeatureSettings.ligatures
+        ? NSControlStateValueOn : NSControlStateValueOff;
+    self.vim.state = MPFeatureSettings.vimMode
         ? NSControlStateValueOn : NSControlStateValueOff;
     self.lint.state = MPFeatureSettings.lintEnabled
         ? NSControlStateValueOn : NSControlStateValueOff;
@@ -257,6 +266,11 @@
 - (void)toggleLigatures:(NSButton *)sender
 {
     MPFeatureSettings.ligatures = sender.state == NSControlStateValueOn;
+}
+
+- (void)toggleVim:(NSButton *)sender
+{
+    MPFeatureSettings.vimMode = sender.state == NSControlStateValueOn;
 }
 
 - (void)toggleLint:(NSButton *)sender
