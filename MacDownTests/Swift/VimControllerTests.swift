@@ -12,9 +12,11 @@ final class VimControllerTests: XCTestCase {
         defer { document.close() }
         spin(0.5)
         let editor = try XCTUnwrap(document.value(forKey: "editor") as? NSTextView)
+        // Vim mode may be on in the settings of this Mac.
+        (editor.value(forKey: "vim") as? VimController)?.detach()
         let vim = VimController(textView: editor)
         editor.setValue(vim, forKey: "vim")
-        defer { vim.detach(); editor.setValue(nil, forKey: "vim") }
+        defer { editor.setValue(nil, forKey: "vim") }
         let pasteboard = NSPasteboard.general.string(forType: .string)
         defer {
             NSPasteboard.general.clearContents()
@@ -31,6 +33,14 @@ final class VimControllerTests: XCTestCase {
             if characters != "u" { editor.undoManager?.endUndoGrouping() }
             spin()
         }
+        // The bar spans the editor's side and the text ends above it.
+        let scroll = try XCTUnwrap(editor.enclosingScrollView)
+        let container = try XCTUnwrap(scroll.superview)
+        container.layoutSubtreeIfNeeded()
+        XCTAssertEqual(vim.bar.frame.width, container.bounds.width)
+        XCTAssertFalse(vim.bar.frame.intersects(scroll.frame))
+        XCTAssertEqual(vim.bar.title, "NORMAL")
+
         editor.undoManager?.groupsByEvent = false
         editor.string = "one (two) three"
         editor.setSelectedRange(NSRange(location: 0, length: 0))
@@ -45,6 +55,7 @@ final class VimControllerTests: XCTestCase {
 
         try press("A")
         XCTAssertEqual(vim.engine.mode, .insert)
+        XCTAssertEqual(vim.bar.title, "INSERT")
         // Typing is left to the text view; a test window gets no text input, so insert directly.
         editor.undoManager?.beginUndoGrouping()
         editor.insertText("!", replacementRange: editor.selectedRange())
@@ -54,5 +65,11 @@ final class VimControllerTests: XCTestCase {
         XCTAssertEqual(vim.engine.mode, .normal)
         try press("d"); try press("d")
         XCTAssertEqual(editor.string, "")
+        XCTAssertEqual(vim.bar.position, "Ln 1, Col 1")
+
+        vim.detach()
+        container.layoutSubtreeIfNeeded()
+        XCTAssertNil(vim.bar.superview)
+        XCTAssertEqual(scroll.frame.height, container.bounds.height)
     }
 }

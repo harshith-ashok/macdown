@@ -1,12 +1,12 @@
 import AppKit
 
 /// Vim mode for one editor: passes its keys to `VimEngine`, shows the block
-/// cursor and a small mode label, and runs ":w" and ":q".
+/// cursor and a status bar coloured by mode, and runs ":w" and ":q".
 @objc(MPVimController)
 final class VimController: NSObject, VimBuffer {
     private(set) lazy var engine = VimEngine(buffer: self)
     private unowned let textView: NSTextView
-    private let label = NSTextField(labelWithString: "")
+    let bar = VimStatusBar()
     private var block: NSRange?
     /// True while a command changes the text, so typing aids stay out of the way.
     @objc private(set) var isEditing = false
@@ -16,11 +16,7 @@ final class VimController: NSObject, VimBuffer {
         super.init()
         engine.onFileCommand = { [weak self] in self?.run($0) }
 
-        label.font = .monospacedSystemFont(ofSize: 11, weight: .semibold)
-        label.drawsBackground = true
-        label.backgroundColor = .windowBackgroundColor
-        label.textColor = .labelColor
-        textView.enclosingScrollView?.addSubview(label)
+        installBar()
         NotificationCenter.default.addObserver(self, selector: #selector(refresh),
                                                name: NSTextView.didChangeSelectionNotification, object: textView)
         refresh()
@@ -29,7 +25,8 @@ final class VimController: NSObject, VimBuffer {
     @objc func detach() {
         NotificationCenter.default.removeObserver(self)
         removeBlock()
-        label.removeFromSuperview()
+        makeRoom(-VimStatusBar.height)
+        bar.removeFromSuperview()
     }
 
     // MARK: Keys
@@ -72,6 +69,27 @@ final class VimController: NSObject, VimBuffer {
 
     // MARK: Looks
 
+    /// The bar takes the bottom of the editor's side of the window; the text ends above it.
+    private func installBar() {
+        guard let scroll = textView.enclosingScrollView, let container = scroll.superview else { return }
+        let height = VimStatusBar.height
+        bar.frame = NSRect(x: 0, y: container.isFlipped ? container.bounds.height - height : 0,
+                           width: container.bounds.width, height: height)
+        bar.autoresizingMask = container.isFlipped ? [.width, .minYMargin] : [.width, .maxYMargin]
+        makeRoom(height)
+        container.addSubview(bar)
+    }
+
+    /// Moves what is pinned to the bottom (the text, the word count) up or back down.
+    private func makeRoom(_ height: CGFloat) {
+        guard bar.superview != nil || height > 0,
+              let container = textView.enclosingScrollView?.superview else { return }
+        for constraint in container.constraints where constraint.firstItem === container
+            && constraint.firstAttribute == .bottom && constraint.secondAttribute == .bottom {
+            constraint.constant += height
+        }
+    }
+
     @objc private func refresh() {
         removeBlock()
         let selection = textView.selectedRange()
@@ -79,25 +97,14 @@ final class VimController: NSObject, VimBuffer {
         if engine.mode == .normal, selection.length == 0, selection.location < text.length,
            text.character(at: selection.location) != 10, let layout = textView.layoutManager {
             let range = text.rangeOfComposedCharacterSequence(at: selection.location)
-            layout.addTemporaryAttribute(.backgroundColor, value: textView.insertionPointColor.withAlphaComponent(0.4),
+            layout.addTemporaryAttribute(.backgroundColor, value: VimStatusBar.color(for: .normal).withAlphaComponent(0.35),
                                          forCharacterRange: range)
             block = range
         }
 
-        let name: String
-        switch engine.mode {
-        case .normal: name = engine.message.isEmpty ? "NORMAL" : engine.message
-        case .insert: name = "INSERT"
-        case .visual: name = "VISUAL"
-        case .visualLine: name = "VISUAL LINE"
-        case .commandLine: name = engine.message
-        }
-        label.stringValue = " \(name) "
-        label.sizeToFit()
-        if let scroll = label.superview {
-            label.setFrameOrigin(NSPoint(x: 6, y: scroll.isFlipped ? scroll.bounds.height - label.frame.height - 6 : 6))
-            label.autoresizingMask = scroll.isFlipped ? [.maxXMargin, .minYMargin] : [.maxXMargin, .maxYMargin]
-        }
+        let before = text.substring(to: min(selection.location, text.length)).components(separatedBy: "\n")
+        bar.show(engine.mode, message: engine.message,
+                 position: "Ln \(before.count), Col \((before.last ?? "").count + 1)")
     }
 
     private func removeBlock() {
@@ -153,4 +160,57 @@ final class VimController: NSObject, VimBuffer {
 
     func undo() { textView.undoManager?.undo() }
     func redo() { textView.undoManager?.redo() }
+}
+
+/// The strip under the editor: the mode on its own colour, what is being typed
+/// after ":" or "/", and where the cursor is.
+final class VimStatusBar: NSView {
+    static let height: CGFloat = 24
+
+    private(set) var title = ""
+    private(set) var message = ""
+    private(set) var position = ""
+    private var mode = VimEngine.Mode.normal
+
+    static func color(for mode: VimEngine.Mode) -> NSColor {
+        switch mode {
+        case .normal: return NSColor(srgbRed: 0.13, green: 0.36, blue: 0.72, alpha: 1)
+        case .insert: return NSColor(srgbRed: 0.11, green: 0.48, blue: 0.23, alpha: 1)
+        case .visual, .visualLine: return NSColor(srgbRed: 0.47, green: 0.25, blue: 0.66, alpha: 1)
+        case .commandLine: return NSColor(srgbRed: 0.66, green: 0.35, blue: 0.02, alpha: 1)
+        }
+    }
+
+    func show(_ mode: VimEngine.Mode, message: String, position: String) {
+        switch mode {
+        case .normal: title = "NORMAL"
+        case .insert: title = "INSERT"
+        case .visual: title = "VISUAL"
+        case .visualLine: title = "VISUAL LINE"
+        case .commandLine: title = "COMMAND"
+        }
+        (self.mode, self.message, self.position) = (mode, message, position)
+        setAccessibilityLabel("\(title) \(message)")
+        needsDisplay = true
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        Self.color(for: mode).setFill()
+        bounds.fill()
+
+        func text(_ string: String, _ font: NSFont) -> NSAttributedString {
+            NSAttributedString(string: string, attributes: [.font: font, .foregroundColor: NSColor.white])
+        }
+        let left = text(title, .systemFont(ofSize: 11, weight: .bold))
+        let middle = text(message, .monospacedSystemFont(ofSize: 12, weight: .regular))
+        let right = text(position, .monospacedDigitSystemFont(ofSize: 11, weight: .medium))
+        func y(_ s: NSAttributedString) -> CGFloat { (bounds.height - s.size().height) / 2 }
+
+        left.draw(at: NSPoint(x: 10, y: y(left)))
+        let end = bounds.width - right.size().width - 10
+        right.draw(at: NSPoint(x: end, y: y(right)))
+        let start = 10 + left.size().width + 14
+        middle.draw(with: NSRect(x: start, y: y(middle), width: max(0, end - start - 10), height: middle.size().height),
+                    options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
+    }
 }
