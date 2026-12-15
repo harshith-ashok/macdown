@@ -36,6 +36,8 @@ final class VimEngine {
     private var prefix: Character?      // g, f, F, t, T, r, i or a
 
     private var cursor = 0
+    /// The character the cursor is on (the moving end of a visual selection).
+    var cursorLocation: Int { cursor }
     private var anchor = 0              // Visual mode.
     private var expected = NSRange(location: NSNotFound, length: 0)
     private var column: Int?            // Kept by j and k.

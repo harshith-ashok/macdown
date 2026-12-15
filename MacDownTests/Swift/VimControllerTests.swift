@@ -41,6 +41,38 @@ final class VimControllerTests: XCTestCase {
         XCTAssertFalse(vim.bar.frame.intersects(scroll.frame))
         XCTAssertEqual(vim.bar.title, "NORMAL")
 
+        // The block cursor: normal and visual mode cover a character; insert mode has the thin caret.
+        func covered() -> [Int] {
+            let layout = editor.layoutManager!
+            return (0..<(editor.string as NSString).length).filter {
+                layout.temporaryAttribute(.backgroundColor, atCharacterIndex: $0, effectiveRange: nil) != nil
+            }
+        }
+        editor.string = "abc\n\nde"
+        editor.setSelectedRange(NSRange(location: 1, length: 0))
+        NotificationCenter.default.post(name: NSTextView.didChangeSelectionNotification, object: editor)
+        XCTAssertEqual(covered(), [1])
+        XCTAssertEqual(editor.insertionPointColor.alphaComponent, 0, "the thin caret is hidden")
+        editor.setSelectedRange(NSRange(location: 3, length: 0))   // After "c": a click past the end.
+        NotificationCenter.default.post(name: NSTextView.didChangeSelectionNotification, object: editor)
+        XCTAssertEqual(covered(), [2])
+        editor.setSelectedRange(NSRange(location: 7, length: 0))   // End of the text.
+        NotificationCenter.default.post(name: NSTextView.didChangeSelectionNotification, object: editor)
+        XCTAssertEqual(covered(), [6])
+        editor.setSelectedRange(NSRange(location: 4, length: 0))   // Empty line: nothing to cover.
+        NotificationCenter.default.post(name: NSTextView.didChangeSelectionNotification, object: editor)
+        XCTAssertEqual(covered(), [])
+        vim.engine.handle("i")
+        NotificationCenter.default.post(name: NSTextView.didChangeSelectionNotification, object: editor)
+        XCTAssertEqual(covered(), [])
+        XCTAssertEqual(editor.insertionPointColor.alphaComponent, 1, "insert mode has the thin caret")
+        vim.engine.handle("<Esc>")
+        editor.setSelectedRange(NSRange(location: 0, length: 0))
+        vim.engine.handle("v"); vim.engine.handle("l")
+        NotificationCenter.default.post(name: NSTextView.didChangeSelectionNotification, object: editor)
+        XCTAssertEqual(covered(), [1], "visual mode: the cursor is the moving end")
+        vim.engine.handle("<Esc>")
+
         editor.undoManager?.groupsByEvent = false
         editor.string = "one (two) three"
         editor.setSelectedRange(NSRange(location: 0, length: 0))

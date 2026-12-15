@@ -8,6 +8,8 @@ final class VimController: NSObject, VimBuffer {
     private unowned let textView: NSTextView
     let bar = VimStatusBar()
     private var block: NSRange?
+    /// The caret colour while the thin caret is hidden (normal and visual mode).
+    private var shownCaretColor: NSColor?
     /// True while a command changes the text, so typing aids stay out of the way.
     @objc private(set) var isEditing = false
 
@@ -25,6 +27,7 @@ final class VimController: NSObject, VimBuffer {
     @objc func detach() {
         NotificationCenter.default.removeObserver(self)
         removeBlock()
+        showCaret()
         makeRoom(-VimStatusBar.height)
         bar.removeFromSuperview()
     }
@@ -94,17 +97,64 @@ final class VimController: NSObject, VimBuffer {
         removeBlock()
         let selection = textView.selectedRange()
         let text = textView.string as NSString
-        if engine.mode == .normal, selection.length == 0, selection.location < text.length,
-           text.character(at: selection.location) != 10, let layout = textView.layoutManager {
-            let range = text.rangeOfComposedCharacterSequence(at: selection.location)
-            layout.addTemporaryAttribute(.backgroundColor, value: VimStatusBar.color(for: .normal).withAlphaComponent(0.35),
+        // Block cursor in normal and visual mode, the thin caret in insert mode.
+        let blockMode = engine.mode != .insert && engine.mode != .commandLine
+        if blockMode, let layout = textView.layoutManager, let at = blockLocation(selection, text) {
+            let range = text.rangeOfComposedCharacterSequence(at: at)
+            layout.addTemporaryAttribute(.backgroundColor,
+                                         value: VimStatusBar.color(for: engine.mode).withAlphaComponent(engine.mode == .normal ? 0.4 : 0.6),
                                          forCharacterRange: range)
             block = range
+            hideCaret()
+        } else if engine.mode == .normal {
+            hideCaret()   // On an empty line there is no character to cover.
+        } else {
+            showCaret()
         }
 
         let before = text.substring(to: min(selection.location, text.length)).components(separatedBy: "\n")
         bar.show(engine.mode, message: engine.message,
                  position: "Ln \(before.count), Col \((before.last ?? "").count + 1)")
+    }
+
+    /// The character the cursor is on: the selection's end in visual mode.
+    private func blockLocation(_ selection: NSRange, _ text: NSString) -> Int? {
+        let at: Int
+        switch engine.mode {
+        case .normal:
+            guard selection.length == 0 else { return nil }
+            // After the last character of a line (a click past its end): the cursor sits on that character.
+            var location = selection.location
+            if location > 0, location >= text.length || text.character(at: location) == 10,
+               text.character(at: location - 1) != 10 {
+                location = text.rangeOfComposedCharacterSequence(at: location - 1).location
+            }
+            at = location
+        case .visual, .visualLine: at = engine.cursorLocation
+        default: return nil
+        }
+        return at < text.length && text.character(at: at) != 10 ? at : nil
+    }
+
+    private func hideCaret() {
+        if shownCaretColor == nil { shownCaretColor = textView.insertionPointColor }
+        textView.insertionPointColor = .clear
+        setIndicators(hidden: true)
+    }
+
+    /// Newer systems draw the caret with its own view, which may ignore the colour.
+    private func setIndicators(hidden: Bool) {
+        guard #available(macOS 14, *) else { return }
+        for case let indicator as NSTextInsertionIndicator in textView.subviews {
+            indicator.displayMode = hidden ? .hidden : .automatic
+        }
+    }
+
+    private func showCaret() {
+        guard let color = shownCaretColor else { return }
+        textView.insertionPointColor = color
+        shownCaretColor = nil
+        setIndicators(hidden: false)
     }
 
     private func removeBlock() {
