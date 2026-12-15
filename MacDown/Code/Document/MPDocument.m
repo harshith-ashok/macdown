@@ -96,6 +96,7 @@ typedef NS_ENUM(NSUInteger, MPWordCountType) {
 @property (weak) IBOutlet NSView *editorContainer;
 @property (unsafe_unretained) IBOutlet MPEditorView *editor;
 @property (strong) MPEditorStatusController *editorStatus;
+@property (strong) MPExternalChangeWatcher *externalWatcher;
 @property (strong) MPSidebarController *sidebar;
 @property (weak) IBOutlet NSLayoutConstraint *editorPaddingBottom;
 @property (weak) IBOutlet NSView *previewPlaceholder;
@@ -365,6 +366,8 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
 
 - (void)close
 {
+    [self.externalWatcher stop];
+    self.externalWatcher = nil;
     if (self.needsToUnregister) 
     {
         // Close can be called multiple times, but this can only be done once.
@@ -932,6 +935,47 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
 {
     [super setFileURL:fileURL];
     [self.sidebar documentURLDidChange];
+    [self watchFileForChanges];
+}
+
+/** Takes over changes made to the file by other programs while there are no
+ *  unsaved edits here. With unsaved edits, nothing is touched. */
+- (void)watchFileForChanges
+{
+    [self.externalWatcher stop];
+    self.externalWatcher = nil;
+    NSURL *url = self.fileURL;
+    if (!url.isFileURL)
+        return;
+    __weak typeof(self) weakSelf = self;
+    self.externalWatcher = [[MPExternalChangeWatcher alloc]
+        initWithFileURL:url handler:^{ [weakSelf reloadFromDiskIfChanged]; }];
+}
+
+- (void)reloadFromDiskIfChanged
+{
+    NSURL *url = self.fileURL;
+    if (!url.isFileURL || !self.editor || self.printing)
+        return;
+    NSData *data = [NSData dataWithContentsOfURL:url];
+    if (![MPExternalChange shouldReloadWithDiskData:data
+                                         editorText:self.editor.string
+                                           isEdited:self.isDocumentEdited])
+        return;
+
+    NSRange selection = self.editor.selectedRange;
+    NSClipView *clip = self.editor.enclosingScrollView.contentView;
+    NSPoint origin = clip.bounds.origin;
+    if (![self revertToContentsOfURL:url ofType:self.fileType error:NULL])
+        return;
+
+    NSUInteger length = self.editor.string.length;
+    selection.location = MIN(selection.location, length);
+    selection.length = MIN(selection.length, length - selection.location);
+    self.editor.selectedRange = selection;
+    [clip scrollToPoint:origin];
+    [clip.enclosingScrollView reflectScrolledClipView:clip];
+    [self.editorStatus textDidChange];
 }
 
 - (IBAction)toggleWorkspaceSidebar:(id)sender
