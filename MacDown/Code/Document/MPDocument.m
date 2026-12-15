@@ -46,8 +46,7 @@ NS_INLINE NSDictionary *MPEditorKeysToObserve()
     static NSDictionary *keys = nil;
     static dispatch_once_t token;
     dispatch_once(&token, ^{
-        keys = @{@"automaticDashSubstitutionEnabled": @NO,
-                 @"automaticDataDetectionEnabled": @NO,
+        keys = @{@"automaticDataDetectionEnabled": @NO,
                  @"automaticQuoteSubstitutionEnabled": @NO,
                  @"automaticSpellingCorrectionEnabled": @NO,
                  @"automaticTextReplacementEnabled": @NO,
@@ -67,7 +66,7 @@ NS_INLINE NSSet *MPEditorPreferencesToObserve()
             @"editorBaseFontInfo", @"extensionFootnotes",
             @"editorHorizontalInset", @"editorVerticalInset",
             @"editorWidthLimited", @"editorMaximumWidth", @"editorLineSpacing",
-            @"editorOnRight", @"editorStyleName", @"editorShowWordCount",
+            @"editorViewScale", @"editorOnRight", @"editorStyleName", @"editorShowWordCount",
             @"editorScrollsPastEnd", nil
         ];
     });
@@ -346,6 +345,7 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
         self.editorStatus = [[MPEditorStatusController alloc]
             initWithTextView:self.editor document:self];
         [self.editorStatus configDidChange];
+        [self applyVimMode];
     }];
 }
 
@@ -630,6 +630,10 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
     if (NSIntersectionRange(textView.markedRange, range).length)
         return YES;
 
+    // A Vim command changes exactly what it says.
+    if (self.editor.vim.isEditing)
+        return YES;
+
     if (self.preferences.editorCompleteMatchingCharacters)
     {
         BOOL strikethrough = self.preferences.extensionStrikethough;
@@ -678,6 +682,10 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
 - (BOOL)textViewShouldInsertNewline:(NSTextView *)textView
 {
     if ([textView insertMappedContent])
+        return NO;
+
+    if (self.preferences.editorCompleteMatchingCharacters
+            && [textView completeBlock])
         return NO;
 
     BOOL inserts = self.preferences.editorInsertPrefixInBlock;
@@ -942,6 +950,21 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
     [self render:nil];
     [self setupEditor:@"editorBaseFontInfo"];
     [self.editorStatus configDidChange];
+    [self applyVimMode];
+}
+
+- (void)applyVimMode
+{
+    BOOL wanted = MPFeatureSettings.vimMode;
+    if (wanted && !self.editor.vim)
+    {
+        self.editor.vim = [[MPVimController alloc] initWithTextView:self.editor];
+    }
+    else if (!wanted && self.editor.vim)
+    {
+        [self.editor.vim detach];
+        self.editor.vim = nil;
+    }
 }
 
 - (void)editorTextDidChange:(NSNotification *)notification
@@ -1328,23 +1351,30 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
     if (!changedKey || [changedKey isEqualToString:@"editorHorizontalInset"]
             || [changedKey isEqualToString:@"editorVerticalInset"]
             || [changedKey isEqualToString:@"editorWidthLimited"]
-            || [changedKey isEqualToString:@"editorMaximumWidth"])
+            || [changedKey isEqualToString:@"editorMaximumWidth"]
+            || [changedKey isEqualToString:@"editorViewScale"])
     {
         [self adjustEditorInsets];
     }
 
     if (!changedKey || [changedKey isEqualToString:@"editorBaseFontInfo"]
             || [changedKey isEqualToString:@"editorStyleName"]
-            || [changedKey isEqualToString:@"editorLineSpacing"])
+            || [changedKey isEqualToString:@"editorLineSpacing"]
+            || [changedKey isEqualToString:@"editorViewScale"])
     {
         [self.editorStyler detach];
         self.editorStyler = nil;
         NSMutableParagraphStyle *style = [[NSMutableParagraphStyle alloc] init];
-        style.lineSpacing = self.preferences.editorLineSpacing;
+        CGFloat scale = [MPViewScale
+            normalized:self.preferences.editorViewScale];
+        CGFloat lineSpacing = self.preferences.editorLineSpacing * scale;
+        style.lineSpacing = lineSpacing;
         self.editor.defaultParagraphStyle = [style copy];
         NSFont *font = [self.preferences.editorBaseFont copy];
         if (font)
         {
+            font = [NSFont fontWithDescriptor:font.fontDescriptor
+                                         size:font.pointSize * scale];
             font = [MPEditorStatusController
                 applyLigatures:MPFeatureSettings.ligatures to:font];
             self.editor.font = font;
@@ -1359,7 +1389,7 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
         {
             self.editorStyler = [[MPMarkdownStyler alloc]
                 initWithTextView:self.editor font:font
-                     lineSpacing:self.preferences.editorLineSpacing];
+                     lineSpacing:lineSpacing];
             [self.editorStyler attach];
         }
         else if (themeName.length)
@@ -1381,7 +1411,8 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
         [self applyWindowLook];
     }
     
-    if ([changedKey isEqualToString:@"editorBaseFontInfo"])
+    if ([changedKey isEqualToString:@"editorBaseFontInfo"]
+            || [changedKey isEqualToString:@"editorViewScale"])
     {
         [self scaleWebview];
     }
@@ -1427,6 +1458,8 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
             value = value ? value : keysAndDefaults[key];
             [self.editor setValue:value forKey:key];
         }
+        // Markdown needs "--" and "---" as typed, whatever the system setting.
+        self.editor.automaticDashSubstitutionEnabled = NO;
     }
 
     if (!changedKey || [changedKey isEqualToString:@"editorOnRight"])
@@ -1484,7 +1517,9 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
     if (self.preferences.editorWidthLimited)
     {
         CGFloat editorWidth = self.editor.frame.size.width;
-        CGFloat maxWidth = self.preferences.editorMaximumWidth;
+        // The text column grows with the text, so lines break the same way.
+        CGFloat maxWidth = self.preferences.editorMaximumWidth
+            * [MPViewScale normalized:self.preferences.editorViewScale];
         if (editorWidth > 2 * x + maxWidth)
             x = (editorWidth - maxWidth) * 0.5;
     }
@@ -1525,17 +1560,14 @@ static void (^MPGetPreviewLoadingCompletionHandler(MPDocument *doc))()
 
 - (void)scaleWebview
 {
-    if (!self.preferences.previewZoomRelativeToBaseFontSize)
-        return;
-
+    CGFloat scale = 1.0;
     CGFloat fontSize = self.preferences.editorBaseFontSize;
-    if (fontSize <= 0.0)
-        return;
-
     static const CGFloat defaultSize = 14.0;
-    CGFloat scale = fontSize / defaultSize;
-    
-    [self.previewController setZoom:scale];
+    if (self.preferences.previewZoomRelativeToBaseFontSize && fontSize > 0.0)
+        scale = fontSize / defaultSize;
+    [self.previewController setZoom:scale
+                          viewScale:[MPViewScale
+                              normalized:self.preferences.editorViewScale]];
 }
 
 - (void)setSplitViewDividerLocation:(CGFloat)ratio

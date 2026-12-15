@@ -104,6 +104,47 @@ NS_INLINE void treat()
 
 // Adds the workspace items to the File and View menus. Done in code so the
 // localized main menu nib stays untouched.
+- (void)addZoomItemsToMenu:(NSMenu *)menu
+{
+    NSMenuItem *(^item)(NSString *, SEL, NSString *) =
+        ^(NSString *title, SEL action, NSString *key) {
+            NSMenuItem *item = [menu addItemWithTitle:title action:action
+                                        keyEquivalent:key];
+            item.target = self;
+            return item;
+        };
+    [menu addItem:[NSMenuItem separatorItem]];
+    item(NSLocalizedString(@"Zoom In", @"View menu"), @selector(zoomIn:), @"+");
+    // Command-= zooms in too, so Shift is not needed.
+    NSMenuItem *plain = item(@"Zoom In", @selector(zoomIn:), @"=");
+    plain.hidden = YES;
+    plain.allowsKeyEquivalentWhenHidden = YES;
+    item(NSLocalizedString(@"Zoom Out", @"View menu"),
+         @selector(zoomOut:), @"-");
+    item(NSLocalizedString(@"Actual Size", @"View menu"),
+         @selector(zoomToActualSize:), @"0").keyEquivalentModifierMask =
+        NSEventModifierFlagControl | NSEventModifierFlagCommand;
+}
+
+- (IBAction)zoomIn:(id)sender
+{
+    MPPreferences *preferences = self.preferences;
+    preferences.editorViewScale =
+        [MPViewScale largerThan:preferences.editorViewScale];
+}
+
+- (IBAction)zoomOut:(id)sender
+{
+    MPPreferences *preferences = self.preferences;
+    preferences.editorViewScale =
+        [MPViewScale smallerThan:preferences.editorViewScale];
+}
+
+- (IBAction)zoomToActualSize:(id)sender
+{
+    self.preferences.editorViewScale = 1.0;
+}
+
 - (void)addWorkspaceMenuItems
 {
     NSMenu *main = NSApp.mainMenu;
@@ -167,6 +208,7 @@ NS_INLINE void treat()
         sidebar.keyEquivalentModifierMask = cmdOpt;
         [viewMenu insertItem:sidebar atIndex:0];
         [viewMenu insertItem:[NSMenuItem separatorItem] atIndex:1];
+        [self addZoomItemsToMenu:viewMenu];
     }
 }
 

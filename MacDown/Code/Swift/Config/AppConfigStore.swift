@@ -47,6 +47,10 @@ final class FeatureSettings: NSObject {
         get { ThemeService.shared.currentConfig().editor.ligatures }
         set { write(newValue, ["editor", "ligatures"]) }
     }
+    @objc static var vimMode: Bool {
+        get { ThemeService.shared.currentConfig().editor.vim }
+        set { write(newValue, ["editor", "vim"]) }
+    }
     @objc static var lintEnabled: Bool {
         get { ThemeService.shared.currentConfig().lint.enabled }
         set { write(newValue, ["lint", "enabled"]) }

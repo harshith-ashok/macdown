@@ -30,6 +30,8 @@
 - (void)indentSelectedLinesWithPadding:(NSString *)padding;
 - (void)unindentSelectedLines;
 - (BOOL)insertMappedContent;
+/** Return after a line that opens a code, math or comment block. */
+- (BOOL)completeBlock;
 - (BOOL)completeNextListItem:(BOOL)autoIncrement;
 - (BOOL)completeNextBlockquoteLine;
 - (BOOL)completeNextIndentedLine;

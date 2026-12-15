@@ -8,8 +8,12 @@
 
 #import <Cocoa/Cocoa.h>
 
+@class MPVimController;
+
 @interface MPEditorView : NSTextView
 
+/** Set while Vim mode is on. */
+@property (strong) MPVimController *vim;
 @property BOOL scrollsPastEnd;
 - (NSRect)contentRect;
 

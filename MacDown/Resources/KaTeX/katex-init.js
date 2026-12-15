@@ -20,9 +20,9 @@
     document.head.appendChild(el);
   }
 
-  function render() {
+  function typeset(element) {
     try {
-      renderMathInElement(document.body, {
+      renderMathInElement(element, {
         delimiters: [
           {left: '\\[', right: '\\]', display: true},
           {left: '\\(', right: '\\)', display: false}
@@ -33,8 +33,17 @@
         trust: false
       });
     } catch (e) { window.__mathError = String(e); }   // Show the page with the unrendered text.
+  }
+
+  function render() {
+    typeset(document.body);
     finish();
   }
+
+  // Blocks added while you type. Once KaTeX is loaded they are set before the next paint.
+  window.MacDownMath = function (elements) {
+    if (typeof renderMathInElement === 'function') { elements.forEach(typeset); } else if (hasMath()) { start(); }
+  };
 
   // True if some text outside code, scripts and styles contains a math delimiter.
   function hasMath() {

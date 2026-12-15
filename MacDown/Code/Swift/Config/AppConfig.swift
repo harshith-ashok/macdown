@@ -15,6 +15,7 @@ struct AppConfig: Equatable {
         var ligatures = true
         var spellCheck = true
         var multiCursor = true
+        var vim = false
     }
 
     struct Git: Equatable {
@@ -115,6 +116,7 @@ extension AppConfig {
             try setBool(&config.editor.ligatures, section, "ligatures", parent: "editor")
             try setBool(&config.editor.spellCheck, section, "spell-check", parent: "editor")
             try setBool(&config.editor.multiCursor, section, "multi-cursor", parent: "editor")
+            try setBool(&config.editor.vim, section, "vim", parent: "editor")
         }
         if let section = try mapping(dict["git"], key: "git") {
             try setBool(&config.git.enabled, section, "enabled", parent: "git")
